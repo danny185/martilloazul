@@ -1,41 +1,25 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: martilloazul-dev-pg
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: directus
-      POSTGRES_PASSWORD: directus_dev_password
-      POSTGRES_DB: martilloazul
-    volumes:
-      - pg_dev_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U directus -d martilloazul"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   directus:
     image: directus/directus:11
     container_name: martilloazul-dev-directus
     restart: unless-stopped
     ports:
       - "8055:8055"
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
       SECRET: "local-dev-secret-change-in-prod-9f8e7d6c5b4a"
       ADMIN_EMAIL: "contacto@martilloazul.com"
       ADMIN_PASSWORD: "martilloazul-dev-2026"
       PUBLIC_URL: "http://localhost:8055"
       DB_CLIENT: "pg"
-      DB_HOST: "postgres"
+      DB_HOST: "dnny-postgres-1"
       DB_PORT: "5432"
       DB_DATABASE: "martilloazul"
-      DB_USER: "directus"
-      DB_PASSWORD: "directus_dev_password"
+      DB_USER: "martilloazul"
+      DB_PASSWORD: "martilloazul_dev_pg"
       WEBSOCKETS_ENABLED: "false"
+    networks:
+      - dnny_dnny_net
 
-volumes:
-  pg_dev_data:
+networks:
+  dnny_dnny_net:
+    external: true
