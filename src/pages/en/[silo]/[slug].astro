@@ -10,7 +10,7 @@ export async function getStaticPaths() {
   return guides.map((guide) => ({
     params: {
       silo: siloMeta[guide.data.silo].en.segment,
-      slug: guide.data.slug,
+      slug: guide.data.urlSlug,
     },
     props: { guide },
   }));
@@ -30,7 +30,7 @@ const enSeg = siloMeta[guide.data.silo].en.segment;
     guide.data.alternateSlug
       ? {
           es: `/es/${esSeg}/${guide.data.alternateSlug}/`,
-          en: `/en/${enSeg}/${guide.data.slug}/`,
+          en: `/en/${enSeg}/${guide.data.urlSlug}/`,
         }
       : undefined
   }

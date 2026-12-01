@@ -1,13 +1,109 @@
 [
   {
-    "slug": "example-saas",
-    "name": "Example SaaS Tool",
+    "slug": "hostinger",
+    "name": "Hostinger",
     "silo": "software",
+    "network": "impact-or-direct",
+    "status": "active",
+    "urls": {
+      "es": "https://www.hostinger.es/",
+      "en": "https://www.hostinger.com/"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "cloudways",
+    "name": "Cloudways",
+    "silo": "software",
+    "network": "direct",
+    "status": "active",
+    "urls": {
+      "es": "https://www.cloudways.com/es/",
+      "en": "https://www.cloudways.com/en/"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "digitalocean",
+    "name": "DigitalOcean",
+    "silo": "software",
+    "network": "impact",
+    "status": "active",
+    "urls": {
+      "es": "https://www.digitalocean.com/",
+      "en": "https://www.digitalocean.com/"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "make",
+    "name": "Make",
+    "silo": "ai",
     "network": "partnerstack",
     "status": "active",
     "urls": {
-      "es": "https://example.com/es?ref=martilloazul",
-      "en": "https://example.com/en?ref=martilloazul"
+      "es": "https://www.make.com/es",
+      "en": "https://www.make.com/en"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "zapier",
+    "name": "Zapier",
+    "silo": "ai",
+    "network": "partnerstack",
+    "status": "active",
+    "urls": {
+      "es": "https://zapier.com/",
+      "en": "https://zapier.com/"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "n8n",
+    "name": "n8n",
+    "silo": "ai",
+    "network": "direct",
+    "status": "active",
+    "urls": {
+      "es": "https://n8n.io/",
+      "en": "https://n8n.io/"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "coursera-plus",
+    "name": "Coursera Plus",
+    "silo": "courses",
+    "network": "impact",
+    "status": "active",
+    "urls": {
+      "es": "https://www.coursera.org/courseraplus",
+      "en": "https://www.coursera.org/courseraplus"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "udemy",
+    "name": "Udemy",
+    "silo": "courses",
+    "network": "rakuten-or-impact",
+    "status": "active",
+    "urls": {
+      "es": "https://www.udemy.com/es/",
+      "en": "https://www.udemy.com/"
+    },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "platzi",
+    "name": "Platzi",
+    "silo": "courses",
+    "network": "direct",
+    "status": "active",
+    "urls": {
+      "es": "https://platzi.com/",
+      "en": "https://platzi.com/"
     },
     "lastChecked": "2026-11-30"
   }

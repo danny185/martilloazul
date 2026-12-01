@@ -47,14 +47,14 @@ const guides = await getCollection(
             <div>
               <p class="mb-1 text-xs font-medium text-slate-500">Actualizado: {guide.data.updatedAt}</p>
               <h2 class="mb-2 text-xl font-bold text-slate-900">
-                <a href={`/es/${meta.segment}/${guide.data.slug}/`} class="hover:text-blue-700">
+                <a href={`/es/${meta.segment}/${guide.data.urlSlug}/`} class="hover:text-blue-700">
                   {guide.data.title}
                 </a>
               </h2>
               <p class="text-sm text-slate-600">{guide.data.description}</p>
             </div>
             <a
-              href={`/es/${meta.segment}/${guide.data.slug}/`}
+              href={`/es/${meta.segment}/${guide.data.urlSlug}/`}
               class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline"
             >
               Leer comparativa →

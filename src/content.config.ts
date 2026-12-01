@@ -8,7 +8,7 @@ const guides = defineCollection({
     description: z.string(),
     lang: z.enum(['es', 'en']),
     silo: z.enum(['software', 'ai', 'courses']),
-    slug: z.string(),
+    urlSlug: z.string(),
     alternateSlug: z.string().optional(),
     updatedAt: z.string(),
     verdict: z.string().optional(),
