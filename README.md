@@ -14,6 +14,8 @@
    - Plan paso a paso desde dominio vacío hasta primeras comisiones, con controles Red Team.
 5. [05 — Lista de Afiliados y Links de Registro](./docs/05-registro-afiliados.md)
    - Enlaces directos de alta por red (PartnerStack, Impact, Directos) y checklist de los 19 programas.
+6. [ADR-001 — Almacenamiento de Enlaces y Migración a Cloudflare D1](./docs/adr/001-affiliate-link-storage-and-telemetry.md)
+   - Decisión arquitectónica, umbrales de migración y esquema SQL empresarial (`affiliate_programs` + `click_events`).
 
 ## Principios Rectores
 
