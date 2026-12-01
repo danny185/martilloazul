@@ -1,0 +1,17 @@
+---
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<aside
+  aria-label={t.nav.disclosure}
+  class="mb-6 rounded-lg border border-blue-200 bg-blue-50/70 px-4 py-3 text-sm text-slate-700"
+>
+  {t.disclosureText}
+</aside>

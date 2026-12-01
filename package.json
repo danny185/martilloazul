@@ -1,0 +1,19 @@
+{
+  "name": "martilloazul",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/generate-redirects.mjs && astro dev",
+    "build": "node scripts/generate-redirects.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "redirects": "node scripts/generate-redirects.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.0.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^5.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

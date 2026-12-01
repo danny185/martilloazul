@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Locale;
+  alternatePath?: {
+    es: string;
+    en: string;
+  };
+}
+
+const { title, description, lang, alternatePath } = Astro.props;
+const t = ui[lang];
+const otherLang: Locale = lang === 'es' ? 'en' : 'es';
+const switchHref = alternatePath ? alternatePath[otherLang] : `/${otherLang}/`;
+const siteUrl = Astro.site?.origin ?? 'https://martilloazul.com';
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | {t.brand}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {
+      alternatePath && (
+        <>
+          <link rel="alternate" hreflang="es" href={new URL(alternatePath.es, siteUrl).toString()} />
+          <link rel="alternate" hreflang="en" href={new URL(alternatePath.en, siteUrl).toString()} />
+          <link rel="alternate" hreflang="x-default" href={new URL(alternatePath.es, siteUrl).toString()} />
+        </>
+      )
+    }
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+        <a href={`/${lang}/`} class="flex items-center gap-2 font-bold text-slate-900">
+          <span class="inline-block h-3 w-3 rounded-sm bg-blue-700"></span>
+          <span>{t.brand}</span>
+        </a>
+        <nav class="flex items-center gap-5 text-sm font-medium text-slate-600">
+          <a href={t.silos[0].href} class="hover:text-blue-700">{t.nav.software}</a>
+          <a href={t.silos[1].href} class="hover:text-blue-700">{t.nav.ai}</a>
+          <a href={t.silos[2].href} class="hover:text-blue-700">{t.nav.courses}</a>
+          <a
+            href={switchHref}
+            class="rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold uppercase text-slate-700 hover:border-blue-600 hover:text-blue-700"
+          >
+            {otherLang}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+      <slot />
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-8 text-sm text-slate-500">
+      <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row">
+        <p>&copy; {new Date().getFullYear()} {t.brand} — {t.slogan}. {t.footerRights}</p>
+        <div class="flex gap-4">
+          <a href={lang === 'es' ? '/es/aviso-afiliados/' : '/en/affiliate-disclosure/'} class="hover:text-blue-700">{t.nav.disclosure}</a>
+          <a href={lang === 'es' ? '/es/privacidad/' : '/en/privacy/'} class="hover:text-blue-700">{t.nav.privacy}</a>
+          <a href={lang === 'es' ? '/es/contacto/' : '/en/contact/'} class="hover:text-blue-700">{lang === 'es' ? 'Contacto' : 'Contact'}</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

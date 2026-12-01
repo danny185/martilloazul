@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "example-saas",
+    "name": "Example SaaS Tool",
+    "silo": "software",
+    "network": "partnerstack",
+    "status": "active",
+    "urls": {
+      "es": "https://example.com/es?ref=martilloazul",
+      "en": "https://example.com/en?ref=martilloazul"
+    },
+    "lastChecked": "2026-11-30"
+  }
+]

@@ -1,0 +1,20 @@
+# Martillo Azul (`martilloazul.com`)
+
+> **"Construye tu futuro"** — Plataforma bilingüe (`es` / `en`) de recomendaciones, comparativas y guías prácticas de software y formación digital orientada a generar ingresos pasivos mediante marketing de afiliados de alto ROI.
+
+## Índice de Documentación
+
+1. [01 — Estrategia de Negocio y Monetización](./docs/01-estrategia-negocio.md)
+   - Posicionamiento, silos temáticos de alto margen, selección de redes de afiliados, estrategia de aprobación y KPIs.
+2. [02 — Arquitectura Técnica Open Source](./docs/02-arquitectura-tecnica.md)
+   - Stack Astro + Cloudflare Pages, i18n (`/es/` y `/en/`), gestión centralizada de enlaces `/go/`, analítica y cumplimiento legal.
+3. [03 — Estrategia de Tráfico y Contenido](./docs/03-estrategia-trafico-y-contenido.md)
+   - Despliegue por fases (SEO comercial → Newsletter → Redes/Video → Paid Ads) y formatos de alta conversión.
+4. [04 — Roadmap MVP y Gestión de Riesgos](./docs/04-roadmap-mvp.md)
+   - Plan paso a paso desde dominio vacío hasta primeras comisiones, con controles Red Team.
+
+## Principios Rectores
+
+- **Cero reinvención de la rueda:** Usar exclusivamente herramientas open source y estándares probados de la industria.
+- **Costo fijo mínimo:** Infraestructura estática (\$0 en hosting inicial) y mantenimiento cercano a cero.
+- **Decisiones basadas en datos:** Medir clics salientes y EPC (*Earnings Per Click*) por silo antes de invertir en escalar.
