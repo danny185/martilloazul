@@ -5,10 +5,7 @@
     "silo": "software",
     "network": "impact-or-direct",
     "status": "active",
-    "urls": {
-      "es": "https://www.hostinger.es/",
-      "en": "https://www.hostinger.com/"
-    },
+    "urls": { "es": "https://www.hostinger.es/", "en": "https://www.hostinger.com/" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -17,10 +14,7 @@
     "silo": "software",
     "network": "direct",
     "status": "active",
-    "urls": {
-      "es": "https://www.cloudways.com/es/",
-      "en": "https://www.cloudways.com/en/"
-    },
+    "urls": { "es": "https://www.cloudways.com/es/", "en": "https://www.cloudways.com/en/" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -29,10 +23,61 @@
     "silo": "software",
     "network": "impact",
     "status": "active",
-    "urls": {
-      "es": "https://www.digitalocean.com/",
-      "en": "https://www.digitalocean.com/"
-    },
+    "urls": { "es": "https://www.digitalocean.com/", "en": "https://www.digitalocean.com/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "nordvpn",
+    "name": "NordVPN",
+    "silo": "software",
+    "network": "impact-or-direct",
+    "status": "active",
+    "urls": { "es": "https://nordvpn.com/es/", "en": "https://nordvpn.com/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "protonvpn",
+    "name": "Proton VPN",
+    "silo": "software",
+    "network": "partnerstack-or-direct",
+    "status": "active",
+    "urls": { "es": "https://protonvpn.com/es-es/", "en": "https://protonvpn.com/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "surfshark",
+    "name": "Surfshark",
+    "silo": "software",
+    "network": "impact",
+    "status": "active",
+    "urls": { "es": "https://surfshark.com/es", "en": "https://surfshark.com/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "notion",
+    "name": "Notion",
+    "silo": "software",
+    "network": "partnerstack",
+    "status": "active",
+    "urls": { "es": "https://www.notion.so/es", "en": "https://www.notion.so/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "clickup",
+    "name": "ClickUp",
+    "silo": "software",
+    "network": "partnerstack",
+    "status": "active",
+    "urls": { "es": "https://clickup.com/es-ES", "en": "https://clickup.com/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "linear",
+    "name": "Linear",
+    "silo": "software",
+    "network": "direct",
+    "status": "active",
+    "urls": { "es": "https://linear.app/", "en": "https://linear.app/" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -41,10 +86,7 @@
     "silo": "ai",
     "network": "partnerstack",
     "status": "active",
-    "urls": {
-      "es": "https://www.make.com/es",
-      "en": "https://www.make.com/en"
-    },
+    "urls": { "es": "https://www.make.com/es", "en": "https://www.make.com/en" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -53,10 +95,7 @@
     "silo": "ai",
     "network": "partnerstack",
     "status": "active",
-    "urls": {
-      "es": "https://zapier.com/",
-      "en": "https://zapier.com/"
-    },
+    "urls": { "es": "https://zapier.com/", "en": "https://zapier.com/" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -65,10 +104,25 @@
     "silo": "ai",
     "network": "direct",
     "status": "active",
-    "urls": {
-      "es": "https://n8n.io/",
-      "en": "https://n8n.io/"
-    },
+    "urls": { "es": "https://n8n.io/", "en": "https://n8n.io/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "perplexity",
+    "name": "Perplexity Pro",
+    "silo": "ai",
+    "network": "dub-or-direct",
+    "status": "active",
+    "urls": { "es": "https://www.perplexity.ai/", "en": "https://www.perplexity.ai/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "cursor",
+    "name": "Cursor",
+    "silo": "ai",
+    "network": "direct",
+    "status": "active",
+    "urls": { "es": "https://www.cursor.com/", "en": "https://www.cursor.com/" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -77,10 +131,7 @@
     "silo": "courses",
     "network": "impact",
     "status": "active",
-    "urls": {
-      "es": "https://www.coursera.org/courseraplus",
-      "en": "https://www.coursera.org/courseraplus"
-    },
+    "urls": { "es": "https://www.coursera.org/courseraplus", "en": "https://www.coursera.org/courseraplus" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -89,10 +140,7 @@
     "silo": "courses",
     "network": "rakuten-or-impact",
     "status": "active",
-    "urls": {
-      "es": "https://www.udemy.com/es/",
-      "en": "https://www.udemy.com/"
-    },
+    "urls": { "es": "https://www.udemy.com/es/", "en": "https://www.udemy.com/" },
     "lastChecked": "2026-11-30"
   },
   {
@@ -101,10 +149,25 @@
     "silo": "courses",
     "network": "direct",
     "status": "active",
-    "urls": {
-      "es": "https://platzi.com/",
-      "en": "https://platzi.com/"
-    },
+    "urls": { "es": "https://platzi.com/", "en": "https://platzi.com/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "datacamp",
+    "name": "DataCamp",
+    "silo": "courses",
+    "network": "impact",
+    "status": "active",
+    "urls": { "es": "https://www.datacamp.com/es", "en": "https://www.datacamp.com/" },
+    "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "codecademy",
+    "name": "Codecademy",
+    "silo": "courses",
+    "network": "impact",
+    "status": "active",
+    "urls": { "es": "https://www.codecademy.com/", "en": "https://www.codecademy.com/" },
     "lastChecked": "2026-11-30"
   }
 ]
