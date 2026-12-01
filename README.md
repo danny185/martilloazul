@@ -12,6 +12,8 @@
    - Despliegue por fases (SEO comercial → Newsletter → Redes/Video → Paid Ads) y formatos de alta conversión.
 4. [04 — Roadmap MVP y Gestión de Riesgos](./docs/04-roadmap-mvp.md)
    - Plan paso a paso desde dominio vacío hasta primeras comisiones, con controles Red Team.
+5. [05 — Lista de Afiliados y Links de Registro](./docs/05-registro-afiliados.md)
+   - Enlaces directos de alta por red (PartnerStack, Impact, Directos) y checklist de los 19 programas.
 
 ## Principios Rectores
 

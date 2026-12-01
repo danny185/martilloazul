@@ -38,38 +38,81 @@ const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
       )
     }
   </head>
-  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col">
-    <header class="border-b border-slate-200 bg-white">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <a href={`/${lang}/`} class="flex items-center gap-2 font-bold text-slate-900">
-          <span class="inline-block h-3 w-3 rounded-sm bg-blue-700"></span>
-          <span>{t.brand}</span>
+  <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:py-4">
+        <a href={`/${lang}/`} class="flex min-h-11 items-center gap-2 font-bold text-slate-900">
+          <span class="inline-block h-3.5 w-3.5 rounded-sm bg-blue-700"></span>
+          <span class="text-base sm:text-lg">{t.brand}</span>
         </a>
-        <nav class="flex items-center gap-5 text-sm font-medium text-slate-600">
+
+        <!-- Desktop navigation -->
+        <nav aria-label="Main navigation" class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
           <a href={t.silos[0].href} class="hover:text-blue-700">{t.nav.software}</a>
           <a href={t.silos[1].href} class="hover:text-blue-700">{t.nav.ai}</a>
           <a href={t.silos[2].href} class="hover:text-blue-700">{t.nav.courses}</a>
           <a
             href={switchHref}
-            class="rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold uppercase text-slate-700 hover:border-blue-600 hover:text-blue-700"
+            class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold uppercase text-slate-700 hover:border-blue-600 hover:text-blue-700"
           >
             {otherLang}
           </a>
         </nav>
+
+        <!-- Mobile-first controls (0 KB JS) -->
+        <div class="flex items-center gap-2 md:hidden">
+          <a
+            href={switchHref}
+            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-slate-300 px-2.5 text-xs font-semibold uppercase text-slate-700"
+          >
+            {otherLang}
+          </a>
+          <details class="group relative">
+            <summary
+              aria-label={lang === 'es' ? 'Abrir menú' : 'Open menu'}
+              class="inline-flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center rounded-md border border-slate-300 px-3 text-sm font-semibold text-slate-800 [&::-webkit-details-marker]:hidden"
+            >
+              ☰
+            </summary>
+            <nav
+              aria-label="Mobile navigation"
+              class="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+            >
+              <a
+                href={t.silos[0].href}
+                class="block rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                {t.nav.software}
+              </a>
+              <a
+                href={t.silos[1].href}
+                class="block rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                {t.nav.ai}
+              </a>
+              <a
+                href={t.silos[2].href}
+                class="block rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                {t.nav.courses}
+              </a>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
       <slot />
     </main>
 
     <footer class="border-t border-slate-200 bg-white py-8 text-sm text-slate-500">
-      <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row">
+      <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:text-left">
         <p>&copy; {new Date().getFullYear()} {t.brand} — {t.slogan}. {t.footerRights}</p>
-        <div class="flex gap-4">
-          <a href={lang === 'es' ? '/es/aviso-afiliados/' : '/en/affiliate-disclosure/'} class="hover:text-blue-700">{t.nav.disclosure}</a>
-          <a href={lang === 'es' ? '/es/privacidad/' : '/en/privacy/'} class="hover:text-blue-700">{t.nav.privacy}</a>
-          <a href={lang === 'es' ? '/es/contacto/' : '/en/contact/'} class="hover:text-blue-700">{lang === 'es' ? 'Contacto' : 'Contact'}</a>
+        <div class="flex flex-wrap justify-center gap-4">
+          <a href={lang === 'es' ? '/es/aviso-afiliados/' : '/en/affiliate-disclosure/'} class="py-1 hover:text-blue-700">{t.nav.disclosure}</a>
+          <a href={lang === 'es' ? '/es/privacidad/' : '/en/privacy/'} class="py-1 hover:text-blue-700">{t.nav.privacy}</a>
+          <a href={lang === 'es' ? '/es/contacto/' : '/en/contact/'} class="py-1 hover:text-blue-700">{lang === 'es' ? 'Contacto' : 'Contact'}</a>
         </div>
       </div>
     </footer>
