@@ -18,6 +18,8 @@
    - Decisión arquitectónica, umbrales de migración y esquema SQL empresarial (`affiliate_programs` + `click_events`).
 7. [06 — Calendario de Contenido: Semana 1](./docs/06-calendario-semana-1.md)
    - 5 posts de LinkedIn (Lunes a Viernes) listos para publicar rotando los 3 silos.
+8. [07 — Hub de Operaciones Open Source (Directus)](./docs/07-arquitectura-hub-directus.md)
+   - Arquitectura `Directus + PostgreSQL gratis + Cloudflare Tunnel` en `e2-micro` (`infra/directus/`).
 
 ## Principios Rectores
 
