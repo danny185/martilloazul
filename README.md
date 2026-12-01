@@ -16,6 +16,8 @@
    - Enlaces directos de alta por red (PartnerStack, Impact, Directos) y checklist de los 19 programas.
 6. [ADR-001 — Almacenamiento de Enlaces y Migración a Cloudflare D1](./docs/adr/001-affiliate-link-storage-and-telemetry.md)
    - Decisión arquitectónica, umbrales de migración y esquema SQL empresarial (`affiliate_programs` + `click_events`).
+7. [06 — Calendario de Contenido: Semana 1](./docs/06-calendario-semana-1.md)
+   - 5 posts de LinkedIn (Lunes a Viernes) listos para publicar rotando los 3 silos.
 
 ## Principios Rectores
 
