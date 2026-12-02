@@ -169,5 +169,17 @@
     "status": "active",
     "urls": { "es": "https://www.codecademy.com/", "en": "https://www.codecademy.com/" },
     "lastChecked": "2026-11-30"
+  },
+  {
+    "slug": "claude-code-expert",
+    "name": "Inmersión Claude Code Expert",
+    "silo": "ai",
+    "network": "hotmart",
+    "status": "active",
+    "urls": {
+      "es": "https://go.hotmart.com/Q108761472H",
+      "en": "https://go.hotmart.com/Q108761472H"
+    },
+    "lastChecked": "2026-12-02"
   }
 ]
