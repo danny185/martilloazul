@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Martillo Azul Clipper",
+  "version": "1.0.0",
+  "description": "Guarda programas de afiliados (Hotmart, ClickBank, SaaS) con 1 clic en tu Hub Directus de Martillo Azul.",
+  "permissions": [
+    "activeTab",
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8055/*",
+    "https://admin.martilloazul.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Abrir Martillo Azul Clipper"
+  }
+}

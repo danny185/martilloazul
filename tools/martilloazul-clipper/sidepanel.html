@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Martillo Azul Clipper</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 14px; background: #f8fafc; color: #0f172a; font-size: 13px; }
+      h1 { font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+      .dot { width: 10px; height: 10px; background: #1d4ed8; border-radius: 2px; display: inline-block; }
+      label { display: block; font-weight: 600; margin: 8px 0 4px; color: #334155; }
+      input, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; }
+      button { width: 100%; margin-top: 10px; padding: 10px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+      .btn-primary { background: #1d4ed8; color: #fff; }
+      .btn-primary:hover { background: #1e40af; }
+      .btn-secondary { background: #e2e8f0; color: #0f172a; }
+      .status { margin-top: 10px; padding: 8px; border-radius: 6px; font-size: 12px; display: none; }
+      .status.ok { display: block; background: #dcfce7; color: #166534; }
+      .status.err { display: block; background: #fee2e2; color: #991b1b; }
+      details { margin-bottom: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; }
+      summary { cursor: pointer; font-weight: 600; color: #475569; }
+    </style>
+  </head>
+  <body>
+    <h1><span class="dot"></span> Martillo Azul Clipper</h1>
+
+    <details id="cfgDetails">
+      <summary>Conexión Directus</summary>
+      <label for="directusUrl">URL de Directus</label>
+      <input id="directusUrl" type="url" value="http://localhost:8055" />
+      <label for="directusEmail">Email</label>
+      <input id="directusEmail" type="email" value="contacto@martilloazul.com" />
+      <label for="directusPassword">Contraseña</label>
+      <input id="directusPassword" type="password" value="martilloazul-dev-2026" />
+      <button id="saveCfg" class="btn-secondary" type="button">Guardar configuración</button>
+    </details>
+
+    <button id="fillTab" class="btn-secondary" type="button">Leer pestaña actual</button>
+
+    <form id="clipForm">
+      <label for="name">Nombre del producto / curso</label>
+      <input id="name" required placeholder="Ej. Curso IA Aplicada" />
+
+      <label for="slug">Slug (/go/&lt;slug&gt;-es)</label>
+      <input id="slug" required placeholder="ej-curso-ia" />
+
+      <label for="silo">Silo</label>
+      <select id="silo">
+        <option value="courses">Cursos / Formación</option>
+        <option value="software">Software B2B / SaaS</option>
+        <option value="ai">IA y Automatización</option>
+      </select>
+
+      <label for="network">Red de afiliados</label>
+      <select id="network">
+        <option value="hotmart">Hotmart</option>
+        <option value="clickbank">ClickBank</option>
+        <option value="impact">Impact</option>
+        <option value="partnerstack">PartnerStack</option>
+        <option value="direct">Directo</option>
+      </select>
+
+      <label for="urlEs">Enlace de afiliado (ES)</label>
+      <input id="urlEs" type="url" required placeholder="https://go.hotmart.com/..." />
+
+      <label for="urlEn">Enlace de afiliado (EN, opcional)</label>
+      <input id="urlEn" type="url" placeholder="https://..." />
+
+      <button type="submit" class="btn-primary">Guardar en Directus</button>
+    </form>
+
+    <div id="status" class="status"></div>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
