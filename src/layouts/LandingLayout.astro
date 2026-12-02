@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  pixelId?: string;
+}
+
+const { title, description, pixelId } = Astro.props;
+const activePixelId = pixelId || import.meta.env.PUBLIC_META_PIXEL_ID || '';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      activePixelId && (
+        <script is:inline define:vars={{ activePixelId }}>
+          !(function (f, b, e, v, n, t, s) {
+            if (f.fbq) return;
+            n = f.fbq = function () {
+              n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+            };
+            if (!f._fbq) f._fbq = n;
+            n.push = n;
+            n.loaded = !0;
+            n.version = '2.0';
+            n.queue = [];
+            t = b.createElement(e);
+            t.async = !0;
+            t.src = v;
+            s = b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t, s);
+          })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+          window.fbq('init', activePixelId);
+          window.fbq('track', 'PageView');
+        </script>
+      )
+    }
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <main class="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10">
+      <slot />
+    </main>
+
+    <footer class="mx-auto max-w-2xl px-4 pb-10 pt-6 text-center text-xs text-slate-500">
+      <p>
+        Martillo Azul · Este sitio no forma parte de Meta Platforms Inc. ni está respaldado por Facebook.
+        Los resultados pueden variar según la aplicación de cada usuario.
+      </p>
+      <p class="mt-2 space-x-3">
+        <a href="/es/aviso-afiliados/" class="underline hover:text-slate-700">Aviso de Afiliados</a>
+        <a href="/es/privacidad/" class="underline hover:text-slate-700">Privacidad</a>
+      </p>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var src = params.get('src') || params.get('utm_source') || '';
+        var sckParts = [params.get('sck'), params.get('utm_campaign'), params.get('utm_content')].filter(Boolean);
+        var sck = sckParts.join('_');
+
+        document.querySelectorAll('a[data-hotmart-cta]').forEach(function (link) {
+          if (src || sck) {
+            try {
+              var url = new URL(link.href);
+              if (src && !url.searchParams.has('src')) url.searchParams.set('src', src);
+              if (sck && !url.searchParams.has('sck')) url.searchParams.set('sck', sck);
+              link.href = url.toString();
+            } catch (e) {}
+          }
+          link.addEventListener('click', function () {
+            if (typeof window.fbq === 'function') {
+              window.fbq('track', 'InitiateCheckout');
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
