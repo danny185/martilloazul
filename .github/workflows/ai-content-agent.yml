@@ -1,0 +1,54 @@
+name: AI Content Agent (Weekly PR)
+
+on:
+  schedule:
+    - cron: '0 15 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-bilingual-guide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate new bilingual comparison guide
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/ai-content-agent.mjs
+
+      - name: Validate Astro build & Zod schema
+        run: npm run build
+
+      - name: Read LinkedIn draft for PR body
+        id: draft
+        run: |
+          echo "linkedin<<EOF" >> $GITHUB_OUTPUT
+          cat .pr-linkedin-draft.txt >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          rm -f .pr-linkedin-draft.txt
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "content(ai): add new bilingual comparison guide"
+          title: "content(ai): nueva comparativa bilingüe generada por agente"
+          body: |
+            Nueva comparativa bilingüe (`es` + `en`) generada automáticamente usando solo programas activos de `src/data/affiliates.json`.
+            `npm run build` y validación de esquema Zod: **PASSED**.
+
+            ### Borrador listo para LinkedIn
+            ${{ steps.draft.outputs.linkedin }}
+          branch: ai-agent/new-comparison
+          delete-branch: true
