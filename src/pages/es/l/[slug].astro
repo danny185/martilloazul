@@ -1,45 +1,105 @@
 ---
 import { getCollection, render } from 'astro:content';
 import LandingLayout from '../../../layouts/LandingLayout.astro';
+import { getLandingTheme, ACTIVE_SITE_THEME } from '../../../lib/landingThemes';
+import campaignLandings from '../../../data/campaign-landings.json';
 
 export async function getStaticPaths() {
-  const landings = await getCollection('landings');
-  return landings.map((landing) => ({
+  const mdLandings = await getCollection('landings');
+  const seen = new Set(mdLandings.map((l) => l.data.urlSlug));
+
+  const mdPaths = mdLandings.map((landing) => ({
     params: { slug: landing.data.urlSlug },
-    props: { landing },
+    props: { kind: 'md' as const, landing },
   }));
+
+  const dbPaths = [];
+  for (const item of campaignLandings) {
+    if (seen.has(item.productSlug)) continue;
+    seen.add(item.productSlug);
+    dbPaths.push({
+      params: { slug: item.productSlug },
+      props: { kind: 'db' as const, item },
+    });
+  }
+
+  return [...mdPaths, ...dbPaths];
 }
 
-const { landing } = Astro.props;
-const { Content } = await render(landing);
-const d = landing.data;
+const props = Astro.props;
+const t = getLandingTheme(ACTIVE_SITE_THEME);
+
+let title = '';
+let description = '';
+let pixelId: string | undefined = undefined;
+let badge: string | undefined = undefined;
+let headline = '';
+let subheadline = '';
+let checkoutUrl = '';
+let ctaLabel = 'Quiero acceso inmediato';
+let priceLabel: string | undefined = undefined;
+let guaranteeText = 'Garantía incondicional de 7 días procesada directamente por Hotmart.';
+let bullets: string[] = [];
+let Content: any = null;
+
+if (props.kind === 'md') {
+  const rendered = await render(props.landing);
+  Content = rendered.Content;
+  const d = props.landing.data;
+  title = d.title;
+  description = d.description;
+  pixelId = d.pixelId;
+  badge = d.badge;
+  headline = d.headline;
+  subheadline = d.subheadline;
+  checkoutUrl = d.hotmartCheckoutUrl;
+  ctaLabel = d.ctaLabel;
+  priceLabel = d.priceLabel;
+  guaranteeText = d.guaranteeText;
+  bullets = d.bullets;
+} else {
+  const item = props.item;
+  title = `${item.productName} | Martillo Azul`;
+  description = `Acceso inmediato a ${item.productName} con garantía oficial de 7 días en Hotmart.`;
+  pixelId = item.pixelId;
+  badge = `${item.category} · Acceso Inmediato`;
+  headline = item.productName;
+  subheadline = 'Formación práctica 100% online con acceso inmediato y respaldo oficial de Hotmart.';
+  checkoutUrl = item.hotlink;
+  priceLabel = item.priceUsd > 0 ? `Inversión única: $${item.priceUsd} USD` : undefined;
+  bullets = [
+    'Acceso inmediato al área de miembros tras completar tu inscripción.',
+    'Aplicación paso a paso desde cero, sin barreras técnicas.',
+    'Garantía incondicional de devolución de 7 días gestionada por Hotmart.',
+  ];
+}
 ---
 
-<LandingLayout title={d.title} description={d.description} pixelId={d.pixelId}>
-  <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+<LandingLayout title={title} description={description} pixelId={pixelId} theme={ACTIVE_SITE_THEME}>
+  <section class={`rounded-2xl border p-6 shadow-sm sm:p-8 ${t.cardBg}`}>
     {
-      d.badge && (
-        <p class="mb-3 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
-          {d.badge}
+      badge && (
+        <p class={`mb-3 inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${t.badgeBg}`}>
+          {badge}
         </p>
       )
     }
 
-    <h1 class="mb-3 text-2xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
-      {d.headline}
+    <h1 class={`mb-3 text-2xl font-extrabold leading-tight sm:text-4xl ${t.headingText}`}>
+      {headline}
     </h1>
 
-    <p class="mb-6 text-base text-slate-600 sm:text-lg">
-      {d.subheadline}
+    <p class={`mb-6 text-base sm:text-lg ${t.subText}`}>
+      {subheadline}
     </p>
 
     {
-      d.bullets.length > 0 && (
-        <ul class="mb-6 space-y-2.5 text-sm text-slate-700 sm:text-base">
-          {d.bullets.map((item) => (
+      bullets.length > 0 && (
+        <ul class="mb-6 space-y-2.5 text-sm sm:text-base">
+          {bullets.map((b) => (
             <li class="flex items-start gap-2.5">
-              <span class="mt-0.5 font-bold text-blue-700">✓</span>
-              <span>{item}</span>
+              <span class={`mt-0.5 font-bold ${t.bulletIcon}`}>✓</span>
+              <span>{b}</span>
             </li>
           ))}
         </ul>
@@ -47,35 +107,39 @@ const d = landing.data;
     }
 
     {
-      d.priceLabel && (
-        <p class="mb-4 text-center text-sm font-semibold text-slate-800">{d.priceLabel}</p>
+      priceLabel && (
+        <p class="mb-4 text-center text-sm font-bold">{priceLabel}</p>
       )
     }
 
     <a
-      href={d.hotmartCheckoutUrl}
+      href={checkoutUrl}
       data-hotmart-cta
       rel="nofollow sponsored noopener"
-      class="flex min-h-14 w-full items-center justify-center rounded-xl bg-blue-700 px-6 py-4 text-center text-base font-bold text-white shadow-sm transition hover:bg-blue-800 active:scale-[0.99]"
+      class={`flex min-h-14 w-full items-center justify-center rounded-xl px-6 py-4 text-center text-base font-extrabold shadow-sm transition active:scale-[0.99] ${t.ctaBg}`}
     >
-      {d.ctaLabel} →
+      {ctaLabel} →
     </a>
 
-    <p class="mt-3 text-center text-xs text-slate-500">{d.guaranteeText}</p>
+    <p class="mt-3 text-center text-xs opacity-75">{guaranteeText}</p>
   </section>
 
-  <section class="mt-8 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700 sm:p-8 sm:text-base [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5">
-    <Content />
+  {
+    Content && (
+      <section class={`mt-8 space-y-4 rounded-2xl border p-6 text-sm leading-relaxed sm:p-8 sm:text-base [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 ${t.cardBg}`}>
+        <Content />
 
-    <div class="pt-4">
-      <a
-        href={d.hotmartCheckoutUrl}
-        data-hotmart-cta
-        rel="nofollow sponsored noopener"
-        class="flex min-h-14 w-full items-center justify-center rounded-xl bg-blue-700 px-6 py-4 text-center text-base font-bold text-white shadow-sm transition hover:bg-blue-800 active:scale-[0.99]"
-      >
-        {d.ctaLabel} →
-      </a>
-    </div>
-  </section>
+        <div class="pt-4">
+          <a
+            href={checkoutUrl}
+            data-hotmart-cta
+            rel="nofollow sponsored noopener"
+            class={`flex min-h-14 w-full items-center justify-center rounded-xl px-6 py-4 text-center text-base font-extrabold shadow-sm transition active:scale-[0.99] ${t.ctaBg}`}
+          >
+            {ctaLabel} →
+          </a>
+        </div>
+      </section>
+    )
+  }
 </LandingLayout>
