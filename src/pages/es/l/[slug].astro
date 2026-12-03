@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import LandingLayout from '../../../layouts/LandingLayout.astro';
 import { getLandingTheme, ACTIVE_SITE_THEME } from '../../../lib/landingThemes';
 import campaignLandings from '../../../data/campaign-landings.json';
+import overridesMap from '../../../data/landing-overrides.json';
 
 export async function getStaticPaths() {
   const mdLandings = await getCollection('landings');
@@ -59,15 +60,17 @@ if (props.kind === 'md') {
   bullets = d.bullets;
 } else {
   const item = props.item;
+  const ov = (overridesMap as Record<string, any>)[item.productSlug] || {};
   title = `${item.productName} | Martillo Azul`;
-  description = `Acceso inmediato a ${item.productName} con garantía oficial de 7 días en Hotmart.`;
+  description = ov.subheadline || `Acceso inmediato a ${item.productName} con garantía oficial de 7 días en Hotmart.`;
   pixelId = item.pixelId;
-  badge = `${item.category} · Acceso Inmediato`;
-  headline = item.productName;
-  subheadline = 'Formación práctica 100% online con acceso inmediato y respaldo oficial de Hotmart.';
+  badge = ov.badge || `${item.category} · Acceso Inmediato`;
+  headline = ov.headline || item.productName;
+  subheadline = ov.subheadline || 'Formación práctica 100% online con acceso inmediato y respaldo oficial de Hotmart.';
   checkoutUrl = item.hotlink;
-  priceLabel = item.priceUsd > 0 ? `Inversión única: $${item.priceUsd} USD` : undefined;
-  bullets = [
+  ctaLabel = ov.ctaLabel || 'Quiero acceso inmediato';
+  priceLabel = ov.priceLabel || (item.priceUsd > 0 ? `Inversión única: $${item.priceUsd} USD` : undefined);
+  bullets = ov.bullets || [
     'Acceso inmediato al área de miembros tras completar tu inscripción.',
     'Aplicación paso a paso desde cero, sin barreras técnicas.',
     'Garantía incondicional de devolución de 7 días gestionada por Hotmart.',
