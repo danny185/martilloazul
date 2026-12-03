@@ -191,7 +191,11 @@ import '../../styles/global.css';
           ]);
 
           const tasks = tasksRes.data || [];
-          const activeProdIds = new Set((campsRes.data || []).map((c) => c.product_id));
+          const activeProdIds = new Set(
+            (campsRes.data || []).flatMap((c) =>
+              Array.isArray(c.product_ids) && c.product_ids.length ? c.product_ids.map(Number) : c.product_id ? [Number(c.product_id)] : []
+            )
+          );
           const hotmartAll = hotmartRes.data || [];
           const hotmart = hotmartAll.filter(
             (h) => activeProdIds.has(h.id) && (!h.hotlink || !h.hotlink.trim())

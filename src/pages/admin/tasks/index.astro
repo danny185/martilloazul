@@ -131,7 +131,11 @@ import '../../../styles/global.css';
           ]);
 
           const openTasks = tasksRes.data || [];
-          const activeProductIds = new Set((campsRes.data || []).map((c) => c.product_id));
+          const activeProductIds = new Set(
+            (campsRes.data || []).flatMap((c) =>
+              Array.isArray(c.product_ids) && c.product_ids.length ? c.product_ids.map(Number) : c.product_id ? [Number(c.product_id)] : []
+            )
+          );
           const campaignProducts = (hotmartRes.data || []).filter((p) => activeProductIds.has(p.id));
           const missingHotlink = campaignProducts.filter((p) => !p.hotlink || !p.hotlink.trim());
           const missingPixel = campaignProducts.filter((p) => p.hotlink && p.hotlink.trim() && !p.pixel_capi_configured);

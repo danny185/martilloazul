@@ -1,0 +1,75 @@
+---
+import LandingLayout from '../../../../layouts/LandingLayout.astro';
+import { getLandingTheme } from '../../../../lib/landingThemes';
+import campaignLandings from '../../../../data/campaign-landings.json';
+
+export async function getStaticPaths() {
+  return campaignLandings.map((item) => ({
+    params: {
+      campaign: item.campaignSlug,
+      product: item.productSlug,
+    },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+const t = getLandingTheme(item.theme);
+---
+
+<LandingLayout
+  title={`${item.productName} | ${item.campaignName}`}
+  description={`Acceso inmediato a ${item.productName} (${item.campaignName}) con garantía oficial de 7 días en Hotmart.`}
+  pixelId={item.pixelId}
+  theme={item.theme}
+>
+  <section class={`rounded-2xl border p-6 shadow-sm sm:p-8 ${t.cardBg}`}>
+    <p class={`mb-3 inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${t.badgeBg}`}>
+      {item.campaignName} · {item.category}
+    </p>
+
+    <h1 class={`mb-3 text-2xl font-extrabold leading-tight sm:text-4xl ${t.headingText}`}>
+      {item.productName}
+    </h1>
+
+    <p class={`mb-6 text-base sm:text-lg ${t.subText}`}>
+      Formación práctica 100% online con acceso inmediato y respaldo oficial de Hotmart.
+    </p>
+
+    <ul class="mb-6 space-y-2.5 text-sm sm:text-base">
+      <li class="flex items-start gap-2.5">
+        <span class={`mt-0.5 font-bold ${t.bulletIcon}`}>✓</span>
+        <span>Acceso inmediato al área de miembros tras completar tu inscripción.</span>
+      </li>
+      <li class="flex items-start gap-2.5">
+        <span class={`mt-0.5 font-bold ${t.bulletIcon}`}>✓</span>
+        <span>Aplicación paso a paso desde cero, sin barreras técnicas.</span>
+      </li>
+      <li class="flex items-start gap-2.5">
+        <span class={`mt-0.5 font-bold ${t.bulletIcon}`}>✓</span>
+        <span>Garantía incondicional de devolución de 7 días gestionada por Hotmart.</span>
+      </li>
+    </ul>
+
+    {
+      item.priceUsd > 0 && (
+        <p class="mb-4 text-center text-sm font-bold">
+          Inversión única: ${item.priceUsd} USD
+        </p>
+      )
+    }
+
+    <a
+      href={item.hotlink}
+      data-hotmart-cta
+      rel="nofollow sponsored noopener"
+      class={`flex min-h-14 w-full items-center justify-center rounded-xl px-6 py-4 text-center text-base font-extrabold shadow-sm transition active:scale-[0.99] ${t.ctaBg}`}
+    >
+      Quiero acceso inmediato →
+    </a>
+
+    <p class="mt-3 text-center text-xs opacity-75">
+      Pago 100% seguro procesado por Hotmart · Garantía de 7 días.
+    </p>
+  </section>
+</LandingLayout>

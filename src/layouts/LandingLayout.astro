@@ -1,14 +1,17 @@
 ---
 import '../styles/global.css';
+import { getLandingTheme } from '../lib/landingThemes';
 
 interface Props {
   title: string;
   description: string;
   pixelId?: string;
+  theme?: string;
 }
 
-const { title, description, pixelId } = Astro.props;
+const { title, description, pixelId, theme } = Astro.props;
 const activePixelId = pixelId || import.meta.env.PUBLIC_META_PIXEL_ID || '';
+const t = getLandingTheme(theme);
 ---
 
 <!doctype html>
@@ -44,12 +47,19 @@ const activePixelId = pixelId || import.meta.env.PUBLIC_META_PIXEL_ID || '';
       )
     }
   </head>
-  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <body class={`min-h-screen antialiased ${t.bodyBg}`}>
+    {
+      theme && (
+        <div class={`px-4 py-2 text-center text-xs font-bold tracking-wide ${t.ribbonBg}`}>
+          {t.ribbonText}
+        </div>
+      )
+    }
     <main class="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10">
       <slot />
     </main>
 
-    <footer class="mx-auto max-w-2xl px-4 pb-10 pt-6 text-center text-xs text-slate-500">
+    <footer class={`mx-auto max-w-2xl px-4 pb-10 pt-6 text-center text-xs ${t.footerText}`}>
       <p>
         Martillo Azul · Este sitio no forma parte de Meta Platforms Inc. ni está respaldado por Facebook.
         Los resultados pueden variar según la aplicación de cada usuario.
