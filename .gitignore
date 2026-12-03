@@ -20,3 +20,7 @@ pnpm-debug.log*
 # macOS / Windows
 .DS_Store
 Thumbs.db
+
+# local database backups & temporary dumps
+backups/
+hotmart-productos-*.json

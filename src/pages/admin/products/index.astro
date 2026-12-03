@@ -181,6 +181,17 @@ import '../../../styles/global.css';
 
         const parseNum = (s) =>
           parseFloat(String(s || '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, '')) || 0;
+        const detectCurrency = (s) =>
+          /€|EUR/i.test(s) ? 'EUR' : /MXN/i.test(s) ? 'MXN' : /R\$|BRL/i.test(s) ? 'BRL' : 'USD';
+        const autoCategory = (name, desc, type) => {
+          const t = `${name} ${desc} ${type}`.toLowerCase();
+          if (/\b(ia|inteligencia artificial|claude|chatgpt|automatiz|n8n|programaci|software|saas|python|excel|datos)\b/.test(t)) return 'IA y Tecnología';
+          if (/\b(vela|jabon|resina|molde|silicona|crochet|tejido|concreto|ceramica|fiesta|globo|regalo|reposteria|pastel|manualidad)\b/.test(t)) return 'Oficios Creativos';
+          if (/\b(inmobiliari|trading|cripto|finanza|negocio|venta|marketing|ecommerce|dropshipping|broker|empresa)\b/.test(t)) return 'Negocios y Finanzas';
+          if (/\b(bebe|crianza|estimulacion|caligrafia|ingles|idioma|niños|maternidad|educacion)\b/.test(t)) return 'Familia y Educación';
+          if (/\b(salud|fitness|yoga|dieta|exfoliante|piel|dental|ortodon|psicolog|ansiedad|espiritual|meditacion)\b/.test(t)) return 'Salud y Bienestar';
+          return type || 'General';
+        };
 
         document.getElementById('jsonFileInput').addEventListener('change', async (e) => {
           const file = e.target.files?.[0];
@@ -196,23 +207,40 @@ import '../../../styles/global.css';
 
             for (const i of raw) {
               if (!i.id || !i.name) continue;
-              const price = parseNum(i.price);
-              const comm = parseNum(i.commission);
+              const firstComm = Array.isArray(i.commissions) && i.commissions[0] ? i.commissions[0] : null;
+              const priceStr = i.price || firstComm?.price || '';
+              const commStr = i.commission || firstComm?.saleCommission || '';
+              const price = parseNum(priceStr);
+              const comm = parseNum(commStr);
               const pct = price ? Math.round((comm / price) * 100) : 0;
+              const hasRecurring =
+                Array.isArray(i.commissions) &&
+                i.commissions.some((c) => c.recurringCommission && String(c.recurringCommission).trim());
               const newTemp = Number(i.temperature || 0);
               const prev = byUuid.get(i.id);
               const delta = prev ? newTemp - Number(prev.temperature || 0) : 0;
               const payload = {
                 hotmart_uuid: i.id,
                 name: i.name,
-                category: (i.categories || []).join(', '),
+                category:
+                  Array.isArray(i.categories) && i.categories.length
+                    ? i.categories.join(', ')
+                    : autoCategory(i.name, i.description || '', i.productType || ''),
                 temperature: newTemp,
                 temp_delta: delta,
+                blueprint: i.blueprint != null ? Number(i.blueprint) : prev?.blueprint ?? null,
+                rating: Number(i.rating || prev?.rating || 0),
+                currency: detectCurrency(priceStr),
                 price_usd: price,
                 commission_usd: comm,
                 commission_pct: pct,
+                product_type: i.productType || prev?.product_type || '',
+                affiliation_type: i.affiliationType || prev?.affiliation_type || '',
+                has_recurring: hasRecurring,
+                description: (i.description || prev?.description || '').slice(0, 2000),
+                image: i.image || prev?.image || '',
                 market_url: i.marketUrl || prev?.market_url || '',
-                hotlink: (i.hotlink && i.hotlink.trim()) ? i.hotlink.trim() : (prev?.hotlink || ''),
+                hotlink: i.hotlink && i.hotlink.trim() ? i.hotlink.trim() : prev?.hotlink || '',
               };
               if (prev) {
                 await api(`/items/hotmart_candidates/${prev.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
@@ -225,7 +253,7 @@ import '../../../styles/global.css';
                 created++;
               }
             }
-            statusEl.textContent = `✓ Importación diaria lista: ${created} nuevos, ${updated} actualizados (HotLinks y Píxeles conservados).`;
+            statusEl.textContent = `✓ Upsert completado: ${created} nuevos, ${updated} actualizados (HotLinks y Píxeles intactos).`;
             await load();
           } catch (err) {
             statusEl.textContent = `Error al importar: ${err.message}`;
