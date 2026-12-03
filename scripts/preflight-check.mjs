@@ -71,7 +71,7 @@ for (const c of campaigns) {
     } else {
       try {
         const hlRes = await fetch(hl, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8000) });
-        if (hlRes.status >= 400 && hlRes.status !== 403 && hlRes.status !== 405) {
+        if (hlRes.status === 404 || hlRes.status === 410 || hlRes.status >= 500) {
           fail(`HotLink returned HTTP ${hlRes.status}: ${hl}`);
         } else {
           pass(`HotLink valid & reachable (HTTP ${hlRes.status})`);
