@@ -1,14 +1,78 @@
 ---
-import { getCollection } from 'astro:content';
 import '../../../styles/global.css';
 
-const docs = (await getCollection('wiki')).sort((a, b) => a.id.localeCompare(b.id));
+const concepts = [
+  {
+    term: 'Crashing (Venta Directa)',
+    category: 'Tráfico Pago',
+    summary:
+      'Enviar tráfico frío desde Meta Ads directo a una landing rápida (/es/l/...) y de ahí al checkout de Hotmart, buscando compras impulsivas en productos de $19–$47 USD sin llamadas ni embudos largos.',
+  },
+  {
+    term: 'ROAS (Return on Ad Spend)',
+    category: 'Métricas',
+    summary:
+      'Ingresos en comisiones divididos entre lo gastado en anuncios. Meta de validación: ≥ 1.6x (invertir $250 USD y recuperar ≥ $400 USD). Debajo de 0.8x tras cortes se descarta el producto.',
+  },
+  {
+    term: 'Stop Loss (24h / 48h / 72h)',
+    category: 'Control de Riesgo',
+    summary:
+      'Reglas frías para no quemar presupuesto: 24h apagar si CTR < 1% o CPC > $0.40; 48h apagar si hay clics pero 0 InitiateCheckout; 72h cortar si gastaste 1.2x la comisión sin compras.',
+  },
+  {
+    term: 'Píxel + CAPI (API de Conversiones)',
+    category: 'Tracking',
+    summary:
+      'El Píxel mide desde el navegador y CAPI mide desde el servidor de Hotmart. Juntos aseguran que Meta reciba InitiateCheckout y Purchase incluso con bloqueadores o iOS.',
+  },
+  {
+    term: 'Temperatura y Blueprint (Hotmart)',
+    category: 'Selección',
+    summary:
+      'Temperatura (0°–150°) mide volumen reciente de ventas; el punto dulce para Crashing es 25°–65°. Blueprint (≥ 80%) mide calidad técnica del producto y página.',
+  },
+  {
+    term: 'Cookie Eterno + Afiliación Global',
+    category: 'Monetización',
+    summary:
+      'Si el comprador entra por tu HotLink y compra días después (o compra otro producto de la escalera de valor del mismo productor), igual recibes la comisión.',
+  },
+  {
+    term: 'EPC (Earnings Per Click)',
+    category: 'Métricas',
+    summary:
+      'Dinero ganado dividido entre clics salientes en /go/*. Es la métrica reina para decidir qué silo (Software B2B, IA o Cursos) merece más contenido.',
+  },
+  {
+    term: 'Silos SEO + Enlaces /go/',
+    category: 'Tráfico Orgánico',
+    summary:
+      'Agrupamos artículos por tema (Software, IA, Cursos) para ganar autoridad en Google. Todos los enlaces pasan por /go/<slug>-es (302) para actualizar URLs en un solo lugar.',
+  },
+];
 
-function formatTitle(doc: (typeof docs)[number]) {
-  if (doc.data.title) return doc.data.title;
-  const firstHeading = doc.body?.match(/^#\s+(.+)$/m)?.[1];
-  return firstHeading ?? doc.id;
-}
+const flows = [
+  {
+    title: 'Flujo 1: Validar un producto en Hotmart (Crashing — Caja Rápida)',
+    steps: [
+      'Elegir producto en Hotmart: 25°–65°, $19–$47 USD, comisión 60%–80%, afiliación 1 clic.',
+      'Configurar Píxel + Token CAPI en Hotmart (solo pagos inmediatos, InitiateCheckout + Purchase).',
+      'Crear landing en /es/l/<producto>/ apuntando al HotLink de checkout limpio.',
+      'Validar PageView e InitiateCheckout en Meta Events Manager antes de gastar $1.',
+      'Lanzar campaña ABO ($5–$8/día por conjunto) y aplicar Stop Loss estricto a las 24h / 48h / 72h.',
+    ],
+  },
+  {
+    title: 'Flujo 2: Crecimiento Pasivo (SEO + Agente IA + LinkedIn)',
+    steps: [
+      'Aprobar programas SaaS recurrentes (Hostinger, Cloudways, PartnerStack, Impact) y cargar URLs en affiliates.json.',
+      'Cada semana el Agente IA en GitHub Actions genera 1 comparativa bilingüe nueva y abre un Pull Request.',
+      'Hacer 1 clic en Merge → el sitio se actualiza y publica en martilloazul.com.',
+      'Publicar el borrador de LinkedIn incluido en el PR en la Página de Empresa Martillo Azul.',
+    ],
+  },
+];
 ---
 
 <!doctype html>
@@ -17,41 +81,73 @@ function formatTitle(doc: (typeof docs)[number]) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Wiki | Martillo Azul</title>
+    <title>Wiki del Negocio | Martillo Azul</title>
   </head>
   <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
     <header class="sticky top-0 z-20 border-b border-slate-200 bg-white">
-      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-        <a href="/admin/wiki/" class="flex items-center gap-2 font-bold text-slate-900">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <a href="/admin/" class="flex items-center gap-2 font-bold text-slate-900">
           <span class="inline-block h-3.5 w-3.5 rounded-sm bg-blue-700"></span>
           <span>Martillo Azul · Wiki</span>
         </a>
         <nav class="flex items-center gap-4 text-sm font-medium text-slate-600">
-          <a href="/admin/" class="hover:text-blue-700">← Panel</a>
-          <a href="/es/" target="_blank" class="hover:text-blue-700">Sitio ↗</a>
+          <a href="/admin/" class="hover:text-blue-700">Panel</a>
+          <a href="/admin/tasks/" class="hover:text-blue-700">Tareas (Wizard)</a>
+          <a href="/admin/wiki/" class="font-bold text-blue-700">Wiki</a>
+          <a href="/es/" target="_blank" class="hidden hover:text-blue-700 sm:inline">Sitio ↗</a>
         </nav>
       </div>
     </header>
 
-    <main class="mx-auto max-w-4xl px-4 py-8">
-      <h1 class="mb-2 text-2xl font-extrabold text-slate-900">Wiki del Proyecto</h1>
-      <p class="mb-6 text-sm text-slate-600">
-        Documentación viva generada automáticamente desde <code>docs/*.md</code>.
-      </p>
+    <main class="mx-auto max-w-5xl space-y-10 px-4 py-8">
+      <section>
+        <h1 class="text-2xl font-extrabold text-slate-900 sm:text-3xl">Wiki del Negocio — Martillo Azul</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Conceptos clave, métricas y flujos operativos para generar ingresos con afiliados sin perder el foco.
+        </p>
+      </section>
 
-      <div class="grid gap-3 sm:grid-cols-2">
-        {
-          docs.map((doc) => (
-            <a
-              href={`/admin/wiki/${doc.id}/`}
-              class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-500"
-            >
-              <p class="text-xs font-mono text-slate-400">{doc.id}.md</p>
-              <h2 class="mt-1 text-sm font-bold text-slate-900">{formatTitle(doc)}</h2>
-            </a>
-          ))
-        }
-      </div>
+      <!-- Flujos Operativos -->
+      <section class="space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Flujos Operativos Clave</h2>
+        <div class="grid gap-5 md:grid-cols-2">
+          {
+            flows.map((flow) => (
+              <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+                <h3 class="mb-4 text-base font-bold text-slate-900">{flow.title}</h3>
+                <ol class="space-y-2.5 text-sm text-slate-700">
+                  {flow.steps.map((step, i) => (
+                    <li class="flex items-start gap-2.5">
+                      <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">
+                        {i + 1}
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Glosario de Conceptos -->
+      <section class="space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Conceptos Clave</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {
+            concepts.map((c) => (
+              <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                <span class="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                  {c.category}
+                </span>
+                <h3 class="mt-2 text-base font-bold text-slate-900">{c.term}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-slate-600">{c.summary}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
     </main>
   </body>
 </html>
