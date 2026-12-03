@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+import '../../../styles/global.css';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('wiki');
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+const title = doc.data.title ?? doc.body?.match(/^#\s+(.+)$/m)?.[1] ?? doc.id;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Wiki Martillo Azul</title>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <a href="/admin/wiki/" class="flex items-center gap-2 font-bold text-slate-900">
+          <span class="inline-block h-3.5 w-3.5 rounded-sm bg-blue-700"></span>
+          <span>Martillo Azul · Wiki</span>
+        </a>
+        <nav class="flex items-center gap-4 text-sm font-medium text-slate-600">
+          <a href="/admin/wiki/" class="hover:text-blue-700">← Índice Wiki</a>
+          <a href="/admin/" class="hover:text-blue-700">Panel</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl px-4 py-8">
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 space-y-4 text-sm leading-relaxed text-slate-700 sm:text-base [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:text-slate-900 [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-slate-900 [&_pre]:p-4 [&_pre]:text-xs [&_pre]:text-slate-100 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:p-2 [&_th]:text-left [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_a]:text-blue-700 [&_a]:underline">
+        <Content />
+      </article>
+    </main>
+  </body>
+</html>

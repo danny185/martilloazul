@@ -36,4 +36,11 @@ const landings = defineCollection({
   }),
 });
 
-export const collections = { guides, landings };
+const wiki = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './docs' }),
+  schema: z.object({
+    title: z.string().optional(),
+  }),
+});
+
+export const collections = { guides, landings, wiki };
