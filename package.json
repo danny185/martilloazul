@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "redirects": "node scripts/generate-redirects.mjs",
-    "backup": "node scripts/backup-db.mjs"
+    "backup": "node scripts/backup-db.mjs",
+    "preflight": "node scripts/preflight-check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.0.0",

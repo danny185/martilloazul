@@ -20,6 +20,8 @@
    - 5 posts de LinkedIn (Lunes a Viernes) listos para publicar rotando los 3 silos.
 8. [07 — Hub de Operaciones Open Source (Directus)](./docs/07-arquitectura-hub-directus.md)
    - Arquitectura `Directus + PostgreSQL gratis + Cloudflare Tunnel` en `e2-micro` (`infra/directus/`).
+9. [09 — Preflight y Detección de Errores](./docs/09-preflight-y-deteccion-errores.md)
+   - Auditoría automática (`npm run preflight`) de HotLinks, Píxel+CAPI y landings en vivo antes de lanzar Meta Ads.
 
 ## Principios Rectores
 
