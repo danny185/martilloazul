@@ -45,7 +45,7 @@ import '../../styles/global.css';
               id="apiUrl"
               type="url"
               required
-              value="http://localhost:8055"
+              value="https://admin.martilloazul.com"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
@@ -150,7 +150,7 @@ import '../../styles/global.css';
       (function () {
         const $ = (id) => document.getElementById(id);
         let token = sessionStorage.getItem('ma_directus_token') || '';
-        let apiUrl = sessionStorage.getItem('ma_directus_url') || 'http://localhost:8055';
+        let apiUrl = sessionStorage.getItem('ma_directus_url') || 'https://admin.martilloazul.com';
 
         async function api(path, opts = {}) {
           const res = await fetch(`${apiUrl}${path}`, {

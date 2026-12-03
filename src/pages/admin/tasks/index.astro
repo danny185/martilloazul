@@ -49,7 +49,7 @@ import '../../../styles/global.css';
     <script is:inline>
       (function () {
         const token = sessionStorage.getItem('ma_directus_token') || '';
-        const apiUrl = sessionStorage.getItem('ma_directus_url') || 'http://localhost:8055';
+        const apiUrl = sessionStorage.getItem('ma_directus_url') || 'https://admin.martilloazul.com';
         const listEl = document.getElementById('wizardList');
 
         if (!token) {
