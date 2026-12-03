@@ -31,7 +31,7 @@ import '../../../styles/global.css';
       <div>
         <h1 class="text-2xl font-extrabold text-slate-900">Campañas Temáticas (Crashing)</h1>
         <p class="mt-1 text-sm text-slate-600">
-          Cada campaña define un <strong>tema visual</strong> (Navidad, Año Nuevo, Black Friday, Halloween, Evergreen) y vincula <strong>1 o múltiples productos</strong>. Cada producto genera su propia landing Crashing en <code>/es/l/&lt;campaña&gt;/&lt;producto&gt;/</code>.
+          Crea o edita campañas eligiendo tema visual y seleccionando productos desde el grid interactivo.
         </p>
       </div>
 
@@ -39,10 +39,17 @@ import '../../../styles/global.css';
         Inicia sesión primero en <a href="/admin/" class="font-bold underline">Panel (/admin/)</a> para gestionar tus campañas.
       </div>
 
-      <!-- Create Campaign -->
-      <section id="createSection" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h2 class="mb-3 text-sm font-bold text-slate-900">+ Nueva Campaña Temática</h2>
-        <form id="createForm" class="space-y-3">
+      <!-- Create / Edit Campaign Form -->
+      <section id="formSection" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div class="mb-4 flex items-center justify-between gap-2">
+          <h2 id="formTitle" class="text-base font-bold text-slate-900">+ Nueva Campaña Temática</h2>
+          <button id="cancelEditBtn" type="button" class="hidden rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Cancelar edición
+          </button>
+        </div>
+
+        <form id="campaignForm" class="space-y-4">
+          <input type="hidden" id="editingId" value="" />
           <div class="grid gap-3 sm:grid-cols-4">
             <input id="cName" required placeholder="Nombre (ej. Especial Año Nuevo 2027)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:col-span-2" />
             <input id="cSlug" required placeholder="slug-url (ej. ano-nuevo-2027)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs" />
@@ -54,17 +61,44 @@ import '../../../styles/global.css';
               <option value="halloween">Halloween (Morado/Naranja)</option>
             </select>
           </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">Selecciona 1 o varios productos del catálogo (Ctrl+clic para múltiples):</label>
-            <select id="cProducts" multiple required size="5" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
+
+          <input id="cNotes" placeholder="Notas / ángulo de creativos / presupuesto" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+
+          <!-- Product Picker Grid Controls -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <p class="text-xs font-bold text-slate-800">
+                Productos vinculados: <span id="selectedCount" class="rounded-full bg-blue-700 px-2 py-0.5 text-white">0</span>
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <input id="pSearch" type="search" placeholder="Buscar producto..." class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                <select id="pFilter" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                  <option value="all">Todos</option>
+                  <option value="selected">Solo seleccionados</option>
+                  <option value="ready">Con HotLink + Píxel</option>
+                  <option value="crashing">Filtro Crashing (25°-65° | $15-$60)</option>
+                </select>
+                <select id="pSort" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                  <option value="temp">Orden: Mayor Temperatura</option>
+                  <option value="comm">Orden: Mayor Comisión</option>
+                  <option value="price">Orden: Menor Precio</option>
+                  <option value="name">Orden: Nombre A-Z</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="pickerGrid" class="grid max-h-80 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3"></div>
           </div>
-          <div class="flex flex-col gap-2 sm:flex-row">
-            <input id="cNotes" placeholder="Notas / ángulo de creativos" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-            <button type="submit" class="shrink-0 rounded-lg bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800">Crear campaña</button>
+
+          <div class="flex justify-end">
+            <button id="submitBtn" type="submit" class="rounded-lg bg-blue-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-800">
+              Crear campaña
+            </button>
           </div>
         </form>
       </section>
 
+      <!-- Existing Campaigns -->
       <section id="campaignsGrid" class="grid gap-4 md:grid-cols-2"></section>
     </main>
 
@@ -73,6 +107,11 @@ import '../../../styles/global.css';
         const token = sessionStorage.getItem('ma_directus_token') || '';
         const apiUrl = sessionStorage.getItem('ma_directus_url') || 'https://admin.martilloazul.com';
         const grid = document.getElementById('campaignsGrid');
+        const pickerGrid = document.getElementById('pickerGrid');
+
+        let allProducts = [];
+        let allCampaigns = [];
+        let selectedIds = new Set();
 
         function slugify(text) {
           return String(text || '')
@@ -88,10 +127,12 @@ import '../../../styles/global.css';
           document.getElementById('needLogin').classList.remove('hidden');
           return;
         }
-        document.getElementById('createSection').classList.remove('hidden');
+        document.getElementById('formSection').classList.remove('hidden');
 
         document.getElementById('cName').addEventListener('input', (e) => {
-          document.getElementById('cSlug').value = slugify(e.target.value);
+          if (!document.getElementById('editingId').value) {
+            document.getElementById('cSlug').value = slugify(e.target.value);
+          }
         });
 
         async function api(path, opts = {}) {
@@ -108,21 +149,100 @@ import '../../../styles/global.css';
           return data;
         }
 
-        async function load() {
-          const [campsRes, prodsRes] = await Promise.all([
-            api('/items/campaigns?sort=-id&limit=-1'),
-            api('/items/hotmart_candidates?sort=-temperature,name&limit=-1'),
-          ]);
+        function renderPicker() {
+          const q = document.getElementById('pSearch').value.trim().toLowerCase();
+          const f = document.getElementById('pFilter').value;
+          const sort = document.getElementById('pSort').value;
 
-          const campaigns = campsRes.data || [];
-          const products = prodsRes.data || [];
-          const prodMap = new Map(products.map((p) => [p.id, p]));
+          let list = allProducts.filter((p) => {
+            const isSel = selectedIds.has(p.id);
+            const isReady = Boolean(p.hotlink && p.hotlink.trim()) && Boolean(p.pixel_capi_configured);
+            const isCrashing = p.temperature >= 25 && p.temperature <= 65 && p.price_usd >= 15 && p.price_usd <= 60;
+            if (f === 'selected' && !isSel) return false;
+            if (f === 'ready' && !isReady) return false;
+            if (f === 'crashing' && !isCrashing) return false;
+            if (q && !`${p.name} ${p.category || ''}`.toLowerCase().includes(q)) return false;
+            return true;
+          });
 
-          document.getElementById('cProducts').innerHTML = products
-            .map((p) => `<option value="${p.id}">[${p.temperature}° | $${p.price_usd}] ${p.name}</option>`)
-            .join('');
+          list.sort((a, b) => {
+            if (sort === 'comm') return (b.commission_usd || 0) - (a.commission_usd || 0);
+            if (sort === 'price') return (a.price_usd || 0) - (b.price_usd || 0);
+            if (sort === 'name') return String(a.name).localeCompare(String(b.name));
+            return (b.temperature || 0) - (a.temperature || 0);
+          });
 
-          grid.innerHTML = campaigns
+          document.getElementById('selectedCount').textContent = selectedIds.size;
+
+          pickerGrid.innerHTML = list.length
+            ? list
+                .map((p) => {
+                  const isSel = selectedIds.has(p.id);
+                  const hasHl = Boolean(p.hotlink && p.hotlink.trim());
+                  return `
+                    <button
+                      type="button"
+                      data-pick="${p.id}"
+                      class="flex flex-col justify-between rounded-xl border p-3 text-left transition ${
+                        isSel ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600' : 'border-slate-200 bg-white hover:border-slate-400'
+                      }"
+                    >
+                      <div>
+                        <div class="mb-1 flex items-center justify-between gap-1 text-[11px]">
+                          <span class="font-bold text-red-700">🔥 ${p.temperature || 0}°</span>
+                          <span class="font-semibold ${hasHl ? 'text-green-700' : 'text-slate-400'}">${isSel ? '✓ Elegido' : hasHl ? 'HotLink' : 'Sin HL'}</span>
+                        </div>
+                        <p class="line-clamp-2 text-xs font-bold text-slate-900">${p.name}</p>
+                        <p class="mt-0.5 truncate text-[11px] text-slate-500">${p.category || ''}</p>
+                      </div>
+                      <p class="mt-2 text-[11px] text-slate-700">$${p.price_usd || 0} → <strong class="text-green-700">$${p.commission_usd || 0} (${p.commission_pct || 0}%)</strong></p>
+                    </button>`;
+                })
+                .join('')
+            : '<p class="col-span-full py-4 text-center text-xs text-slate-500">Sin productos en este filtro.</p>';
+
+          pickerGrid.querySelectorAll('[data-pick]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = Number(btn.getAttribute('data-pick'));
+              if (selectedIds.has(id)) selectedIds.delete(id);
+              else selectedIds.add(id);
+              renderPicker();
+            });
+          });
+        }
+
+        function resetForm() {
+          document.getElementById('editingId').value = '';
+          document.getElementById('campaignForm').reset();
+          selectedIds = new Set();
+          document.getElementById('formTitle').textContent = '+ Nueva Campaña Temática';
+          document.getElementById('submitBtn').textContent = 'Crear campaña';
+          document.getElementById('cancelEditBtn').classList.add('hidden');
+          renderPicker();
+        }
+
+        function startEdit(c) {
+          document.getElementById('editingId').value = String(c.id);
+          document.getElementById('cName').value = c.name || '';
+          document.getElementById('cSlug').value = c.slug || slugify(c.name);
+          document.getElementById('cTheme').value = c.theme || 'evergreen';
+          document.getElementById('cNotes').value = c.notes || '';
+          const ids = Array.isArray(c.product_ids) && c.product_ids.length
+            ? c.product_ids.map(Number)
+            : c.product_id
+              ? [Number(c.product_id)]
+              : [];
+          selectedIds = new Set(ids);
+          document.getElementById('formTitle').textContent = `Editando Campaña: ${c.name}`;
+          document.getElementById('submitBtn').textContent = 'Guardar cambios';
+          document.getElementById('cancelEditBtn').classList.remove('hidden');
+          renderPicker();
+          document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderCampaigns() {
+          const prodMap = new Map(allProducts.map((p) => [p.id, p]));
+          grid.innerHTML = allCampaigns
             .map((c) => {
               const ids = Array.isArray(c.product_ids) && c.product_ids.length
                 ? c.product_ids
@@ -156,16 +276,25 @@ import '../../../styles/global.css';
                       </select>
                     </div>
                     <h3 class="text-base font-bold text-slate-900">${c.name}</h3>
-                    <p class="text-[11px] font-mono text-slate-400">/es/l/${campSlug}/&lt;producto&gt;/</p>
+                    <p class="text-[11px] font-mono text-slate-400">/es/l/${campSlug}/&lt;producto&gt;/ (${ids.length} producto${ids.length === 1 ? '' : 's'})</p>
                     ${c.notes ? `<p class="mt-1 text-xs text-slate-500">${c.notes}</p>` : ''}
                     <ul class="mt-3">${prodListHtml}</ul>
                   </div>
-                  <div class="mt-4 flex justify-end text-xs">
-                    <button data-del-camp="${c.id}" class="text-slate-400 hover:text-red-600">Eliminar campaña</button>
+                  <div class="mt-4 flex items-center justify-between text-xs">
+                    <button data-edit-camp="${c.id}" class="font-semibold text-blue-700 hover:underline">✎ Editar campaña</button>
+                    <button data-del-camp="${c.id}" class="text-slate-400 hover:text-red-600">Eliminar</button>
                   </div>
                 </article>`;
             })
             .join('');
+
+          document.querySelectorAll('[data-edit-camp]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = Number(btn.getAttribute('data-edit-camp'));
+              const camp = allCampaigns.find((x) => x.id === id);
+              if (camp) startEdit(camp);
+            });
+          });
 
           document.querySelectorAll('[data-camp-status]').forEach((sel) => {
             sel.addEventListener('change', async () => {
@@ -186,23 +315,43 @@ import '../../../styles/global.css';
           });
         }
 
-        document.getElementById('createForm').addEventListener('submit', async (e) => {
+        async function load() {
+          const [campsRes, prodsRes] = await Promise.all([
+            api('/items/campaigns?sort=-id&limit=-1'),
+            api('/items/hotmart_candidates?sort=-temperature,name&limit=-1'),
+          ]);
+          allCampaigns = campsRes.data || [];
+          allProducts = prodsRes.data || [];
+          renderPicker();
+          renderCampaigns();
+        }
+
+        document.getElementById('pSearch').addEventListener('input', renderPicker);
+        document.getElementById('pFilter').addEventListener('change', renderPicker);
+        document.getElementById('pSort').addEventListener('change', renderPicker);
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        document.getElementById('campaignForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const selectedIds = [...document.getElementById('cProducts').selectedOptions].map((o) => Number(o.value));
-          if (!selectedIds.length) return alert('Selecciona al menos 1 producto.');
-          await api('/items/campaigns', {
-            method: 'POST',
-            body: JSON.stringify({
-              name: document.getElementById('cName').value.trim(),
-              slug: slugify(document.getElementById('cSlug').value.trim()),
-              theme: document.getElementById('cTheme').value,
-              product_id: selectedIds[0],
-              product_ids: selectedIds,
-              notes: document.getElementById('cNotes').value.trim(),
-              status: 'draft',
-            }),
-          });
-          document.getElementById('createForm').reset();
+          const ids = [...selectedIds];
+          if (!ids.length) return alert('Selecciona al menos 1 producto en el grid.');
+
+          const editId = document.getElementById('editingId').value;
+          const payload = {
+            name: document.getElementById('cName').value.trim(),
+            slug: slugify(document.getElementById('cSlug').value.trim()),
+            theme: document.getElementById('cTheme').value,
+            product_id: ids[0],
+            product_ids: ids,
+            notes: document.getElementById('cNotes').value.trim(),
+          };
+
+          if (editId) {
+            await api(`/items/campaigns/${editId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          } else {
+            await api('/items/campaigns', { method: 'POST', body: JSON.stringify({ ...payload, status: 'draft' }) });
+          }
+          resetForm();
           load();
         });
 
