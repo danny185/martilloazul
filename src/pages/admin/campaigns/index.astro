@@ -1,0 +1,184 @@
+---
+import '../../../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Campañas | Martillo Azul</title>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <a href="/admin/" class="flex items-center gap-2 font-bold text-slate-900">
+          <span class="inline-block h-3.5 w-3.5 rounded-sm bg-blue-700"></span>
+          <span>Martillo Azul · Campañas</span>
+        </a>
+        <nav class="flex items-center gap-4 text-sm font-medium text-slate-600">
+          <a href="/admin/" class="hover:text-blue-700">Panel</a>
+          <a href="/admin/campaigns/" class="font-bold text-blue-700">Campañas</a>
+          <a href="/admin/tasks/" class="hover:text-blue-700">Tareas</a>
+          <a href="/admin/products/" class="hover:text-blue-700">Productos</a>
+          <a href="/admin/wiki/" class="hover:text-blue-700">Wiki</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Campañas y Landings Estacionales</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Elige cualquier producto del catálogo para lanzar una campaña (Evergreen, Navidad, Año Nuevo…). Si al producto le falta HotLink o Píxel+CAPI, aparecerá automáticamente en <strong>Tareas</strong>.
+        </p>
+      </div>
+
+      <div id="needLogin" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        Inicia sesión primero en <a href="/admin/" class="font-bold underline">Panel (/admin/)</a> para gestionar tus campañas.
+      </div>
+
+      <!-- Create Campaign -->
+      <section id="createSection" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h2 class="mb-3 text-sm font-bold text-slate-900">+ Nueva Campaña</h2>
+        <form id="createForm" class="grid gap-3 sm:grid-cols-6">
+          <input id="cName" required placeholder="Nombre (ej. Claude Code Año Nuevo)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:col-span-2" />
+          <select id="cProduct" required class="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:col-span-2"></select>
+          <select id="cTheme" class="rounded-lg border border-slate-300 px-3 py-2 text-xs">
+            <option value="evergreen">Evergreen</option>
+            <option value="navidad">Navidad</option>
+            <option value="anonuevo">Año Nuevo</option>
+            <option value="blackfriday">Black Friday</option>
+            <option value="halloween">Halloween</option>
+          </select>
+          <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">Crear campaña</button>
+          <input id="cLanding" placeholder="Ruta landing (ej. /es/l/claude-code-anonuevo/)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:col-span-3" />
+          <input id="cNotes" placeholder="Notas / ángulo / presupuesto" class="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:col-span-3" />
+        </form>
+      </section>
+
+      <section id="campaignsGrid" class="grid gap-4 md:grid-cols-2"></section>
+    </main>
+
+    <script is:inline>
+      (function () {
+        const token = sessionStorage.getItem('ma_directus_token') || '';
+        const apiUrl = sessionStorage.getItem('ma_directus_url') || 'https://admin.martilloazul.com';
+        const grid = document.getElementById('campaignsGrid');
+
+        if (!token) {
+          document.getElementById('needLogin').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('createSection').classList.remove('hidden');
+
+        async function api(path, opts = {}) {
+          const res = await fetch(`${apiUrl}${path}`, {
+            ...opts,
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+              ...(opts.headers || {}),
+            },
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.errors?.[0]?.message || `HTTP ${res.status}`);
+          return data;
+        }
+
+        async function load() {
+          const [campsRes, prodsRes] = await Promise.all([
+            api('/items/campaigns?sort=-id&limit=-1'),
+            api('/items/hotmart_candidates?sort=-temperature,name&limit=-1'),
+          ]);
+
+          const campaigns = campsRes.data || [];
+          const products = prodsRes.data || [];
+          const prodMap = new Map(products.map((p) => [p.id, p]));
+
+          // Populate product selector with all 81 products
+          document.getElementById('cProduct').innerHTML = products
+            .map((p) => `<option value="${p.id}">[${p.temperature}° | $${p.price_usd}] ${p.name}</option>`)
+            .join('');
+
+          grid.innerHTML = campaigns.length
+            ? campaigns
+                .map((c) => {
+                  const p = prodMap.get(c.product_id);
+                  const hasHl = Boolean(p?.hotlink && p.hotlink.trim());
+                  const hasPx = Boolean(p?.pixel_capi_configured);
+                  const readiness = !p
+                    ? '<span class="text-red-600">Producto no encontrado</span>'
+                    : hasHl && hasPx
+                      ? '<span class="font-semibold text-green-700">✓ Producto listo (HotLink + Píxel/CAPI)</span>'
+                      : !hasHl
+                        ? '<a href="/admin/tasks/" class="font-semibold text-red-700 underline">⚠ Falta HotLink (ver en Tareas)</a>'
+                        : '<a href="/admin/tasks/" class="font-semibold text-amber-700 underline">⚠ Falta Píxel+CAPI (ver en Tareas)</a>';
+
+                  return `
+                    <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                      <div>
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                          <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold uppercase text-blue-700">${c.theme || 'evergreen'}</span>
+                          <select data-camp-status="${c.id}" class="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold">
+                            ${['draft', 'testing', 'winner', 'killed']
+                              .map((st) => `<option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>`)
+                              .join('')}
+                          </select>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">${c.name}</h3>
+                        <p class="mt-1 text-xs text-slate-600">Producto: <strong>${p ? p.name : 'ID ' + c.product_id}</strong></p>
+                        ${c.notes ? `<p class="mt-1 text-xs text-slate-500">${c.notes}</p>` : ''}
+                        <p class="mt-3 text-xs">${readiness}</p>
+                      </div>
+                      <div class="mt-4 flex items-center justify-between text-xs">
+                        ${c.landing_path ? `<a href="${c.landing_path}" target="_blank" class="font-semibold text-blue-700 hover:underline">Abrir Landing ↗</a>` : '<span class="text-slate-400">Sin landing asignada</span>'}
+                        <button data-del-camp="${c.id}" class="text-slate-400 hover:text-red-600">Eliminar</button>
+                      </div>
+                    </article>`;
+                })
+                .join('')
+            : '<p class="col-span-full rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Aún no hay campañas. Crea tu primera campaña arriba eligiendo un producto del catálogo.</p>';
+
+          document.querySelectorAll('[data-camp-status]').forEach((sel) => {
+            sel.addEventListener('change', async () => {
+              await api(`/items/campaigns/${sel.getAttribute('data-camp-status')}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: sel.value }),
+              });
+              load();
+            });
+          });
+
+          document.querySelectorAll('[data-del-camp]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              if (!confirm('¿Eliminar esta campaña?')) return;
+              await api(`/items/campaigns/${btn.getAttribute('data-del-camp')}`, { method: 'DELETE' });
+              load();
+            });
+          });
+        }
+
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await api('/items/campaigns', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: document.getElementById('cName').value.trim(),
+              product_id: Number(document.getElementById('cProduct').value),
+              theme: document.getElementById('cTheme').value,
+              landing_path: document.getElementById('cLanding').value.trim(),
+              notes: document.getElementById('cNotes').value.trim(),
+              status: 'draft',
+            }),
+          });
+          document.getElementById('createForm').reset();
+          load();
+        });
+
+        load();
+      })();
+    </script>
+  </body>
+</html>

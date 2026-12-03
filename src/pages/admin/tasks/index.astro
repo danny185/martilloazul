@@ -19,6 +19,7 @@ import '../../../styles/global.css';
         </a>
         <nav class="flex items-center gap-4 text-sm font-medium text-slate-600">
           <a href="/admin/" class="hover:text-blue-700">Panel</a>
+          <a href="/admin/campaigns/" class="hover:text-blue-700">Campañas</a>
           <a href="/admin/tasks/" class="font-bold text-blue-700">Tareas</a>
           <a href="/admin/products/" class="hover:text-blue-700">Productos</a>
           <a href="/admin/wiki/" class="hover:text-blue-700">Wiki</a>
@@ -122,16 +123,18 @@ import '../../../styles/global.css';
         }
 
         async function load() {
-          const [tasksRes, hotmartRes, affRes] = await Promise.all([
+          const [tasksRes, campsRes, hotmartRes, affRes] = await Promise.all([
             api('/items/tasks?filter[status][_neq]=done&sort=priority,id&limit=-1'),
-            api('/items/hotmart_candidates?filter[active][_eq]=true&sort=-temperature&limit=-1'),
+            api('/items/campaigns?filter[status][_neq]=killed&limit=-1'),
+            api('/items/hotmart_candidates?limit=-1'),
             api('/items/affiliate_programs?filter[approval_priority][_lte]=2&sort=approval_priority,name&limit=-1'),
           ]);
 
           const openTasks = tasksRes.data || [];
-          const activeHotmart = hotmartRes.data || [];
-          const missingHotlink = activeHotmart.filter((p) => !p.hotlink || !p.hotlink.trim());
-          const missingPixel = activeHotmart.filter((p) => p.hotlink && p.hotlink.trim() && !p.pixel_capi_configured);
+          const activeProductIds = new Set((campsRes.data || []).map((c) => c.product_id));
+          const campaignProducts = (hotmartRes.data || []).filter((p) => activeProductIds.has(p.id));
+          const missingHotlink = campaignProducts.filter((p) => !p.hotlink || !p.hotlink.trim());
+          const missingPixel = campaignProducts.filter((p) => p.hotlink && p.hotlink.trim() && !p.pixel_capi_configured);
           const pendingAffiliates = (affRes.data || []).filter((a) => looksLikeGenericUrl(a.url_es));
 
           // Render Block 1

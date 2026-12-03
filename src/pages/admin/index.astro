@@ -18,6 +18,7 @@ import '../../styles/global.css';
           <span>Martillo Azul · Panel</span>
         </div>
         <div class="flex items-center gap-4 text-sm">
+          <a href="/admin/campaigns/" class="font-medium text-slate-600 hover:text-blue-700">Campañas</a>
           <a href="/admin/tasks/" class="font-medium text-slate-600 hover:text-blue-700">Tareas</a>
           <a href="/admin/products/" class="font-medium text-slate-600 hover:text-blue-700">Productos</a>
           <a href="/admin/wiki/" class="font-medium text-slate-600 hover:text-blue-700">Wiki</a>
@@ -182,16 +183,18 @@ import '../../styles/global.css';
         }
 
         async function loadAll() {
-          const [tasksRes, hotmartRes, affRes] = await Promise.all([
+          const [tasksRes, campsRes, hotmartRes, affRes] = await Promise.all([
             api('/items/tasks?sort=priority,id&limit=-1'),
+            api('/items/campaigns?filter[status][_neq]=killed&limit=-1'),
             api('/items/hotmart_candidates?sort=-temperature&limit=-1'),
             api('/items/affiliate_programs?sort=approval_priority,name&limit=-1'),
           ]);
 
           const tasks = tasksRes.data || [];
+          const activeProdIds = new Set((campsRes.data || []).map((c) => c.product_id));
           const hotmartAll = hotmartRes.data || [];
           const hotmart = hotmartAll.filter(
-            (h) => Boolean(h.active) && (!h.hotlink || !h.hotlink.trim())
+            (h) => activeProdIds.has(h.id) && (!h.hotlink || !h.hotlink.trim())
           );
           const affiliates = affRes.data || [];
 
