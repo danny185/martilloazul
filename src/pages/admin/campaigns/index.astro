@@ -64,27 +64,41 @@ import '../../../styles/global.css';
 
           <input id="cNotes" placeholder="Notas / ángulo de creativos / presupuesto" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
 
-          <!-- Product Picker Grid Controls -->
+          <!-- Product Picker Grid Controls (Field-by-Field) -->
           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p class="text-xs font-bold text-slate-800">
                 Productos vinculados: <span id="selectedCount" class="rounded-full bg-blue-700 px-2 py-0.5 text-white">0</span>
+                <span class="ml-2 font-normal text-slate-500">(<span id="visibleCount">0</span> visibles)</span>
               </p>
-              <div class="flex flex-wrap gap-2">
-                <input id="pSearch" type="search" placeholder="Buscar producto..." class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
-                <select id="pFilter" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
-                  <option value="all">Todos</option>
-                  <option value="selected">Solo seleccionados</option>
-                  <option value="ready">Con HotLink + Píxel</option>
-                  <option value="crashing">Filtro Crashing (25°-65° | $15-$60)</option>
-                </select>
-                <select id="pSort" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
-                  <option value="temp">Orden: Mayor Temperatura</option>
-                  <option value="comm">Orden: Mayor Comisión</option>
-                  <option value="price">Orden: Menor Precio</option>
-                  <option value="name">Orden: Nombre A-Z</option>
-                </select>
+              <div class="flex gap-2">
+                <button id="presetCrashingBtn" type="button" class="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100">Preset Crashing</button>
+                <button id="clearFiltersBtn" type="button" class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100">Ver todos</button>
               </div>
+            </div>
+
+            <div class="mb-3 grid gap-2 sm:grid-cols-6">
+              <input id="pSearch" type="search" placeholder="Buscar nombre..." class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:col-span-2" />
+              <select id="pCategory" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:col-span-2">
+                <option value="">Todas las categorías</option>
+              </select>
+              <select id="pState" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                <option value="all">Estado: Todos</option>
+                <option value="selected">Solo seleccionados</option>
+                <option value="ready">Con HotLink + Píxel</option>
+              </select>
+              <select id="pSort" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                <option value="temp">Orden: Temp ↓</option>
+                <option value="comm">Orden: Comisión ↓</option>
+                <option value="price">Orden: Precio ↑</option>
+                <option value="name">Orden: Nombre A-Z</option>
+              </select>
+
+              <input id="minTemp" type="number" value="25" placeholder="Temp mín" title="Temperatura mínima" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="maxTemp" type="number" value="65" placeholder="Temp máx" title="Temperatura máxima" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="minPrice" type="number" value="15" placeholder="Precio mín $" title="Precio mínimo USD" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="maxPrice" type="number" value="60" placeholder="Precio máx $" title="Precio máximo USD" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="minPct" type="number" value="50" placeholder="Comisión mín %" title="Comisión mínima %" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:col-span-2" />
             </div>
 
             <div id="pickerGrid" class="grid max-h-80 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -151,17 +165,28 @@ import '../../../styles/global.css';
 
         function renderPicker() {
           const q = document.getElementById('pSearch').value.trim().toLowerCase();
-          const f = document.getElementById('pFilter').value;
+          const cat = document.getElementById('pCategory').value;
+          const st = document.getElementById('pState').value;
           const sort = document.getElementById('pSort').value;
+          const minTemp = document.getElementById('minTemp').value !== '' ? Number(document.getElementById('minTemp').value) : -Infinity;
+          const maxTemp = document.getElementById('maxTemp').value !== '' ? Number(document.getElementById('maxTemp').value) : Infinity;
+          const minPrice = document.getElementById('minPrice').value !== '' ? Number(document.getElementById('minPrice').value) : -Infinity;
+          const maxPrice = document.getElementById('maxPrice').value !== '' ? Number(document.getElementById('maxPrice').value) : Infinity;
+          const minPct = document.getElementById('minPct').value !== '' ? Number(document.getElementById('minPct').value) : -Infinity;
 
           let list = allProducts.filter((p) => {
             const isSel = selectedIds.has(p.id);
             const isReady = Boolean(p.hotlink && p.hotlink.trim()) && Boolean(p.pixel_capi_configured);
-            const isCrashing = p.temperature >= 25 && p.temperature <= 65 && p.price_usd >= 15 && p.price_usd <= 60;
-            if (f === 'selected' && !isSel) return false;
-            if (f === 'ready' && !isReady) return false;
-            if (f === 'crashing' && !isCrashing) return false;
+            if (st === 'selected' && !isSel) return false;
+            if (st === 'ready' && !isReady) return false;
+            if (cat && (p.category || '') !== cat) return false;
             if (q && !`${p.name} ${p.category || ''}`.toLowerCase().includes(q)) return false;
+            const temp = Number(p.temperature || 0);
+            const price = Number(p.price_usd || 0);
+            const pct = Number(p.commission_pct || 0);
+            if (temp < minTemp || temp > maxTemp) return false;
+            if (price < minPrice || price > maxPrice) return false;
+            if (pct < minPct) return false;
             return true;
           });
 
@@ -173,6 +198,7 @@ import '../../../styles/global.css';
           });
 
           document.getElementById('selectedCount').textContent = selectedIds.size;
+          document.getElementById('visibleCount').textContent = list.length;
 
           pickerGrid.innerHTML = list.length
             ? list
@@ -322,13 +348,42 @@ import '../../../styles/global.css';
           ]);
           allCampaigns = campsRes.data || [];
           allProducts = prodsRes.data || [];
+
+          const cats = [...new Set(allProducts.map((p) => p.category).filter(Boolean))].sort();
+          const catSel = document.getElementById('pCategory');
+          const prevCat = catSel.value;
+          catSel.innerHTML =
+            '<option value="">Todas las categorías</option>' +
+            cats.map((c) => `<option value="${c}">${c}</option>`).join('');
+          catSel.value = prevCat;
+
           renderPicker();
           renderCampaigns();
         }
 
-        document.getElementById('pSearch').addEventListener('input', renderPicker);
-        document.getElementById('pFilter').addEventListener('change', renderPicker);
-        document.getElementById('pSort').addEventListener('change', renderPicker);
+        ['pSearch', 'pCategory', 'pState', 'pSort', 'minTemp', 'maxTemp', 'minPrice', 'maxPrice', 'minPct'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', renderPicker);
+          document.getElementById(id).addEventListener('change', renderPicker);
+        });
+
+        document.getElementById('presetCrashingBtn').addEventListener('click', () => {
+          document.getElementById('minTemp').value = '25';
+          document.getElementById('maxTemp').value = '65';
+          document.getElementById('minPrice').value = '15';
+          document.getElementById('maxPrice').value = '60';
+          document.getElementById('minPct').value = '50';
+          document.getElementById('pState').value = 'all';
+          renderPicker();
+        });
+
+        document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+          ['pSearch', 'pCategory', 'minTemp', 'maxTemp', 'minPrice', 'maxPrice', 'minPct'].forEach(
+            (id) => (document.getElementById(id).value = '')
+          );
+          document.getElementById('pState').value = 'all';
+          renderPicker();
+        });
+
         document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
 
         document.getElementById('campaignForm').addEventListener('submit', async (e) => {
