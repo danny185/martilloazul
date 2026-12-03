@@ -86,16 +86,21 @@ import '../../../styles/global.css';
 
           const cards = [];
 
-          // Auto-generated 1-step wizards for products missing a HotLink
+          // Auto-generated 1-step wizards for products missing a HotLink (selected = P1, candidate = P2)
+          missingHotlinks.sort((a, b) => (a.status === 'selected' ? -1 : 1) - (b.status === 'selected' ? -1 : 1));
           for (const p of missingHotlinks) {
+            const isP1 = p.status === 'selected';
             cards.push(`
-              <article class="rounded-2xl border border-blue-200 bg-white p-5 shadow-xs">
+              <article class="rounded-2xl border ${isP1 ? 'border-red-200' : 'border-blue-200'} bg-white p-5 shadow-xs">
                 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">⚡ Wizard 1 paso · Generar HotLink</span>
+                  <div class="flex items-center gap-2">
+                    <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${isP1 ? 'bg-red-100 text-red-700' : 'bg-blue-50 text-blue-700'}">${isP1 ? 'P1 · Crítica' : 'P2 · Candidato'}</span>
+                    <span class="text-xs font-semibold text-slate-500">Wizard 1 paso · HotLink</span>
+                  </div>
                   <span class="text-xs font-semibold text-slate-500">🔥 ${p.temperature}° · $${p.price_usd} → <strong class="text-green-700">$${p.commission_usd} (${p.commission_pct}%)</strong></span>
                 </div>
                 <h2 class="text-base font-bold text-slate-900">${p.name}</h2>
-                <p class="mt-1 text-xs text-slate-600">1) Abre el producto en Hotmart y afíliate. 2) Pega aquí tu HotLink para completar esta tarea.</p>
+                <p class="mt-1 text-xs text-slate-500"><strong>Requisito:</strong> Sesión activa en Hotmart (afiliación 1 clic).</p>
                 <div class="mt-4 flex flex-col gap-2 sm:flex-row">
                   ${p.market_url ? `<a href="${p.market_url}" target="_blank" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">Abrir en Hotmart ↗</a>` : ''}
                   <input data-hotlink-input="${p.id}" type="url" placeholder="https://go.hotmart.com/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
@@ -107,14 +112,20 @@ import '../../../styles/global.css';
 
           // Pending manual tasks from Directus `tasks`
           for (const t of openTasks) {
+            const pBadge =
+              t.priority === 1
+                ? 'bg-red-100 text-red-700'
+                : t.priority === 2
+                  ? 'bg-amber-50 text-amber-800'
+                  : 'bg-slate-100 text-slate-600';
             cards.push(`
               <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                 <div class="mb-2 flex items-center justify-between gap-2">
-                  <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">Wizard 1 paso · ${t.category || 'tarea'}</span>
-                  <span class="text-xs text-slate-400">Prioridad ${t.priority}</span>
+                  <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${pBadge}">P${t.priority || 2} · ${t.category || 'tarea'}</span>
+                  <span class="text-xs text-slate-400">Wizard 1 paso</span>
                 </div>
                 <h2 class="text-base font-bold text-slate-900">${t.title}</h2>
-                ${t.notes ? `<p class="mt-1 text-xs text-slate-600">${t.notes}</p>` : ''}
+                ${t.notes ? `<p class="mt-1 text-xs text-slate-600"><strong>Requisito / Nota:</strong> ${t.notes}</p>` : ''}
                 <div class="mt-4 flex flex-wrap gap-2">
                   ${t.action_url ? `<a href="${t.action_url}" target="_blank" class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">Abrir enlace ↗</a>` : ''}
                   <button data-complete-task="${t.id}" class="rounded-lg bg-green-600 px-4 py-2 text-xs font-semibold text-white hover:bg-green-700">✓ Marcar completada</button>
