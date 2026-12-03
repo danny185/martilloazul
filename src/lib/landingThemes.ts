@@ -82,7 +82,10 @@ export const LANDING_THEMES: Record<LandingThemeId, LandingTheme> = {
   },
 };
 
+export const ACTIVE_SITE_THEME: LandingThemeId =
+  ((import.meta.env.PUBLIC_SITE_THEME || 'evergreen').toLowerCase() as LandingThemeId);
+
 export function getLandingTheme(theme?: string): LandingTheme {
-  const key = (theme || 'evergreen').toLowerCase() as LandingThemeId;
+  const key = (theme || ACTIVE_SITE_THEME).toLowerCase() as LandingThemeId;
   return LANDING_THEMES[key] ?? LANDING_THEMES.evergreen;
 }

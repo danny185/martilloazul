@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { ui, type Locale } from '../i18n/ui';
+import { getLandingTheme, ACTIVE_SITE_THEME } from '../lib/landingThemes';
 
 interface Props {
   title: string;
@@ -14,6 +15,7 @@ interface Props {
 
 const { title, description, lang, alternatePath } = Astro.props;
 const t = ui[lang];
+const theme = getLandingTheme(ACTIVE_SITE_THEME);
 const otherLang: Locale = lang === 'es' ? 'en' : 'es';
 const switchHref = alternatePath ? alternatePath[otherLang] : `/${otherLang}/`;
 const siteUrl = Astro.site?.origin ?? 'https://martilloazul.com';
@@ -39,6 +41,13 @@ const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
     }
   </head>
   <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    {
+      ACTIVE_SITE_THEME !== 'evergreen' && (
+        <div class={`px-4 py-1.5 text-center text-xs font-bold tracking-wide ${theme.ribbonBg}`}>
+          {theme.ribbonText}
+        </div>
+      )
+    }
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
       <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:py-4">
         <a href={`/${lang}/`} class="flex min-h-11 items-center gap-2 font-bold text-slate-900">

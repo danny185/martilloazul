@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../i18n/ui';
+import { getLandingTheme } from '../lib/landingThemes';
 
 interface Props {
   slug: string;
@@ -9,13 +10,14 @@ interface Props {
 
 const { slug, lang, label } = Astro.props;
 const href = `/go/${slug}-${lang}`;
+const theme = getLandingTheme();
 ---
 
 <a
   href={href}
   target="_blank"
   rel="nofollow sponsored noopener"
-  class="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-700 px-5 py-3 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800 active:scale-[0.99] sm:w-auto"
+  class={`inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 py-3 text-center text-sm font-semibold shadow-xs transition active:scale-[0.99] sm:w-auto ${theme.ctaBg}`}
 >
   {label} →
 </a>
