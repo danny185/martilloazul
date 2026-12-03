@@ -204,18 +204,29 @@ import '../../../styles/global.css';
           for (const p of missingPixel) {
             b2Cards.push(`
               <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-xs">
-                <div class="mb-2 flex items-center justify-between gap-2">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">P1 · Paso 2: Configurar Píxel + CAPI</span>
-                  <span class="text-xs font-semibold text-slate-500">Pixel ID: 1780239706377656</span>
+                  <button data-copy-pixel="1780239706377656" class="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-mono font-semibold text-slate-700 hover:bg-slate-100">Pixel ID: 1780239706377656 (Copiar)</button>
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span class="text-[11px] font-semibold text-slate-500">Campañas:</span>
                   ${renderCampBadges(p.id)}
                 </div>
-                <p class="mt-1.5 text-xs text-slate-600">Ya tiene HotLink. Configura tu Pixel ID + Token CAPI en Hotmart (solo pagos inmediatos, InitiateCheckout + Purchase).</p>
+                <div class="mt-3 rounded-xl border border-amber-100 bg-amber-50/60 p-3 text-xs text-slate-700">
+                  <p class="mb-1.5 font-bold text-slate-900">Parámetros exactos en Hotmart → Píxel de seguimiento (Meta):</p>
+                  <ul class="grid gap-1 sm:grid-cols-2">
+                    <li>• <strong>Ventas realizadas (Purchase):</strong> Sí</li>
+                    <li>• <strong>Método de pago:</strong> Apenas pagos inmediatos</li>
+                    <li>• <strong>Diferenciar pagos:</strong> No</li>
+                    <li>• <strong>Tipo de valor:</strong> Valor de la transacción</li>
+                    <li>• <strong>Visitas Página de Pago (InitiateCheckout):</strong> Sí</li>
+                    <li>• <strong>Visitas Página de Producto Hotmart:</strong> No</li>
+                    <li class="sm:col-span-2">• <strong>Envío de eventos:</strong> Web + API de Conversión (vía Token CAPI)</li>
+                  </ul>
+                </div>
                 <div class="mt-3 flex flex-wrap gap-2">
-                  <a href="https://app.hotmart.com/tools/pixel" target="_blank" class="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Abrir Píxel en Hotmart ↗</a>
+                  <a href="https://app.hotmart.com/tools/pixel" target="_blank" class="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">Abrir Píxel en Hotmart ↗</a>
                   <button data-mark-pixel="${p.id}" class="rounded-lg bg-green-600 px-4 py-2 text-xs font-semibold text-white hover:bg-green-700">✓ Ya configuré Píxel + CAPI</button>
                 </div>
               </article>
@@ -271,6 +282,15 @@ import '../../../styles/global.css';
                 body: JSON.stringify({ hotlink: val }),
               });
               load();
+            });
+          });
+
+          document.querySelectorAll('[data-copy-pixel]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              navigator.clipboard.writeText(btn.getAttribute('data-copy-pixel'));
+              const orig = btn.textContent;
+              btn.textContent = '✓ Pixel ID copiado';
+              setTimeout(() => (btn.textContent = orig), 1200);
             });
           });
 
