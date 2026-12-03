@@ -8,7 +8,7 @@ import '../../../styles/global.css';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Tareas Dinámicas (Wizard) | Martillo Azul</title>
+    <title>Tareas Humanas | Martillo Azul</title>
   </head>
   <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
     <header class="sticky top-0 z-20 border-b border-slate-200 bg-white">
@@ -26,12 +26,12 @@ import '../../../styles/global.css';
       </div>
     </header>
 
-    <main class="mx-auto max-w-4xl px-4 py-8">
-      <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <main class="mx-auto max-w-4xl space-y-8 px-4 py-8">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-2xl font-extrabold text-slate-900">Tareas Humanas Dinámicas</h1>
+          <h1 class="text-2xl font-extrabold text-slate-900">Tareas Obligatorias del Humano</h1>
           <p class="mt-1 text-sm text-slate-600">
-            Cada tarjeta es un wizard independiente: productos sin HotLink aparecen automáticamente aquí.
+            Solo las acciones manuales que la IA no puede hacer por ti (cuentas, enlaces aprobados, Píxel y Ads).
           </p>
         </div>
         <button id="refreshBtn" class="hidden rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
@@ -40,23 +40,67 @@ import '../../../styles/global.css';
       </div>
 
       <div id="needLogin" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-        Inicia sesión primero en <a href="/admin/" class="font-bold underline">Panel (/admin/)</a> para cargar tus tareas dinámicas desde Directus.
+        Inicia sesión primero en <a href="/admin/" class="font-bold underline">Panel (/admin/)</a> para cargar tus tareas desde Directus.
       </div>
 
-      <div id="wizardList" class="space-y-4"></div>
+      <div id="blocksContainer" class="hidden space-y-8">
+        <!-- Bloque 1: Lanzar Ventas Hoy -->
+        <section class="space-y-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Lanzar Ventas Hoy (Crashing Hotmart + Meta Ads)</h2>
+            <p class="text-xs text-slate-500">En orden fijo de ejecución. Marca cada paso al completarlo.</p>
+          </div>
+          <div id="block1List" class="space-y-3"></div>
+        </section>
+
+        <!-- Bloque 2: Conseguir y Pegar Enlaces de Afiliados -->
+        <section class="space-y-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. Conseguir y Pegar Enlaces de Afiliados (Manual)</h2>
+            <p class="text-xs text-slate-500">
+              Programas de alta prioridad que aún usan URL genérica (sin tu enlace real de afiliado) y productos seleccionados sin HotLink.
+            </p>
+          </div>
+          <div id="block2List" class="space-y-3"></div>
+        </section>
+
+        <!-- Bloque 3: Rutina Semanal -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <h2 class="text-lg font-bold text-slate-900">3. Rutina Semanal (2 minutos / semana)</h2>
+          <p class="mt-1 text-xs text-slate-600">
+            Cada martes el Agente IA genera una comparativa bilingüe nueva y un borrador de LinkedIn en un Pull Request.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a
+              href="https://github.com/danny185/martilloazul/pulls"
+              target="_blank"
+              class="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+            >
+              1. Revisar y hacer Merge al PR en GitHub ↗
+            </a>
+            <a
+              href="https://www.linkedin.com/company/martillo-azul"
+              target="_blank"
+              class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              2. Publicar borrador en LinkedIn Martillo Azul ↗
+            </a>
+          </div>
+        </section>
+      </div>
     </main>
 
     <script is:inline>
       (function () {
         const token = sessionStorage.getItem('ma_directus_token') || '';
         const apiUrl = sessionStorage.getItem('ma_directus_url') || 'https://admin.martilloazul.com';
-        const listEl = document.getElementById('wizardList');
 
         if (!token) {
           document.getElementById('needLogin').classList.remove('hidden');
           return;
         }
         document.getElementById('refreshBtn').classList.remove('hidden');
+        document.getElementById('blocksContainer').classList.remove('hidden');
 
         async function api(path, opts = {}) {
           const res = await fetch(`${apiUrl}${path}`, {
@@ -72,92 +116,117 @@ import '../../../styles/global.css';
           return data;
         }
 
+        function looksLikeGenericUrl(url) {
+          if (!url) return true;
+          return !/[?&](ref|aff|via|utm_|ap=|id=)|go\.hotmart|sjv\.io|impact\.com|pxf\.io|partnerstack|hop\.clickbank/i.test(url);
+        }
+
         async function load() {
-          listEl.innerHTML = '<p class="text-sm text-slate-500">Cargando tareas desde Directus...</p>';
-          const [hotmartRes, tasksRes] = await Promise.all([
-            api('/items/hotmart_candidates?sort=-temperature&limit=-1'),
-            api('/items/tasks?filter[status][_neq]=done&sort=priority&limit=-1'),
+          const [tasksRes, hotmartRes, affRes] = await Promise.all([
+            api('/items/tasks?filter[status][_neq]=done&sort=priority,id&limit=-1'),
+            api('/items/hotmart_candidates?filter[status][_eq]=selected&sort=-temperature&limit=-1'),
+            api('/items/affiliate_programs?filter[approval_priority][_lte]=2&sort=approval_priority,name&limit=-1'),
           ]);
 
-          const missingHotlinks = (hotmartRes.data || []).filter(
-            (p) => (!p.hotlink || !p.hotlink.trim()) && p.status !== 'discarded'
-          );
           const openTasks = tasksRes.data || [];
+          const selectedMissingHl = (hotmartRes.data || []).filter((p) => !p.hotlink || !p.hotlink.trim());
+          const pendingAffiliates = (affRes.data || []).filter((a) => looksLikeGenericUrl(a.url_es));
 
-          const cards = [];
+          // Render Block 1
+          document.getElementById('block1List').innerHTML = openTasks.length
+            ? openTasks
+                .map(
+                  (t) => `
+                  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                      <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${t.priority === 1 ? 'bg-red-100 text-red-700' : 'bg-amber-50 text-amber-800'}">P${t.priority || 2} · ${t.category || 'manual'}</span>
+                      <span class="text-xs text-slate-400">Wizard 1 paso</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900">${t.title}</h3>
+                    ${t.notes ? `<p class="mt-1 text-xs text-slate-600"><strong>Qué hacer / Requisito:</strong> ${t.notes}</p>` : ''}
+                    <div class="mt-3 flex flex-wrap gap-2">
+                      ${t.action_url ? `<a href="${t.action_url}" target="_blank" class="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Abrir enlace ↗</a>` : ''}
+                      <button data-complete-task="${t.id}" class="rounded-lg bg-green-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-green-700">✓ Marcar completada</button>
+                    </div>
+                  </article>`
+                )
+                .join('')
+            : '<p class="rounded-xl border border-green-200 bg-green-50 p-4 text-xs font-semibold text-green-800">✓ Todas las tareas de lanzamiento completadas.</p>';
 
-          // Auto-generated 1-step wizards for products missing a HotLink (selected = P1, candidate = P2)
-          missingHotlinks.sort((a, b) => (a.status === 'selected' ? -1 : 1) - (b.status === 'selected' ? -1 : 1));
-          for (const p of missingHotlinks) {
-            const isP1 = p.status === 'selected';
-            cards.push(`
-              <article class="rounded-2xl border ${isP1 ? 'border-red-200' : 'border-blue-200'} bg-white p-5 shadow-xs">
-                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${isP1 ? 'bg-red-100 text-red-700' : 'bg-blue-50 text-blue-700'}">${isP1 ? 'P1 · Crítica' : 'P2 · Candidato'}</span>
-                    <span class="text-xs font-semibold text-slate-500">Wizard 1 paso · HotLink</span>
-                  </div>
-                  <span class="text-xs font-semibold text-slate-500">🔥 ${p.temperature}° · $${p.price_usd} → <strong class="text-green-700">$${p.commission_usd} (${p.commission_pct}%)</strong></span>
-                </div>
-                <h2 class="text-base font-bold text-slate-900">${p.name}</h2>
-                <p class="mt-1 text-xs text-slate-500"><strong>Requisito:</strong> Sesión activa en Hotmart (afiliación 1 clic).</p>
-                <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-                  ${p.market_url ? `<a href="${p.market_url}" target="_blank" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">Abrir en Hotmart ↗</a>` : ''}
-                  <input data-hotlink-input="${p.id}" type="url" placeholder="https://go.hotmart.com/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-                  <button data-save-hotlink="${p.id}" class="shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">Guardar y completar</button>
-                </div>
-              </article>
-            `);
-          }
-
-          // Pending manual tasks from Directus `tasks`
-          for (const t of openTasks) {
-            const pBadge =
-              t.priority === 1
-                ? 'bg-red-100 text-red-700'
-                : t.priority === 2
-                  ? 'bg-amber-50 text-amber-800'
-                  : 'bg-slate-100 text-slate-600';
-            cards.push(`
-              <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          // Render Block 2 (Hotmart selected without HotLink + Tier 1/2 Affiliates without real referral URL)
+          const b2Cards = [];
+          for (const p of selectedMissingHl) {
+            b2Cards.push(`
+              <article class="rounded-2xl border border-red-200 bg-white p-5 shadow-xs">
                 <div class="mb-2 flex items-center justify-between gap-2">
-                  <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${pBadge}">P${t.priority || 2} · ${t.category || 'tarea'}</span>
-                  <span class="text-xs text-slate-400">Wizard 1 paso</span>
+                  <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">P1 · HotLink Hotmart</span>
+                  <span class="text-xs font-semibold text-slate-500">🔥 ${p.temperature}° · $${p.commission_usd} comisión</span>
                 </div>
-                <h2 class="text-base font-bold text-slate-900">${t.title}</h2>
-                ${t.notes ? `<p class="mt-1 text-xs text-slate-600"><strong>Requisito / Nota:</strong> ${t.notes}</p>` : ''}
-                <div class="mt-4 flex flex-wrap gap-2">
-                  ${t.action_url ? `<a href="${t.action_url}" target="_blank" class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">Abrir enlace ↗</a>` : ''}
-                  <button data-complete-task="${t.id}" class="rounded-lg bg-green-600 px-4 py-2 text-xs font-semibold text-white hover:bg-green-700">✓ Marcar completada</button>
+                <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
+                <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                  ${p.market_url ? `<a href="${p.market_url}" target="_blank" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Abrir en Hotmart ↗</a>` : ''}
+                  <input data-hl-input="${p.id}" type="url" placeholder="Pegar HotLink https://go.hotmart.com/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                  <button data-save-hl="${p.id}" class="shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">Guardar HotLink</button>
                 </div>
               </article>
             `);
           }
 
-          listEl.innerHTML = cards.length
-            ? cards.join('')
-            : '<div class="rounded-2xl border border-green-200 bg-green-50 p-6 text-center text-sm font-semibold text-green-800">🎉 ¡Sin tareas humanas pendientes! Todo está al día.</div>';
+          for (const a of pendingAffiliates) {
+            const isTier1 = a.approval_priority === 1;
+            b2Cards.push(`
+              <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${isTier1 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'}">${a.approval_speed || 'Afiliado SaaS'}</span>
+                  <span class="text-xs font-mono text-slate-400">/go/${a.slug}-es</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Conseguir enlace de afiliado: ${a.name}</h3>
+                <p class="mt-1 text-xs text-slate-500">1) Regístrate o entra al panel de ${a.name}. 2) Pega aquí tu enlace de referido aprobado.</p>
+                <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                  ${a.signup_url ? `<a href="${a.signup_url}" target="_blank" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">Ir al registro ↗</a>` : ''}
+                  <input data-aff-input="${a.id}" type="url" placeholder="Pegar enlace de afiliado aprobado..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+                  <button data-save-aff="${a.id}" class="shrink-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Guardar enlace</button>
+                </div>
+              </article>
+            `);
+          }
 
-          document.querySelectorAll('[data-save-hotlink]').forEach((btn) => {
+          document.getElementById('block2List').innerHTML = b2Cards.length
+            ? b2Cards.join('')
+            : '<p class="rounded-xl border border-green-200 bg-green-50 p-4 text-xs font-semibold text-green-800">✓ Todos tus enlaces prioritarios ya tienen URL de afiliado real.</p>';
+
+          // Bind handlers
+          document.querySelectorAll('[data-complete-task]').forEach((btn) => {
             btn.addEventListener('click', async () => {
-              const id = btn.getAttribute('data-save-hotlink');
-              const input = document.querySelector(`[data-hotlink-input="${id}"]`);
-              const val = input.value.trim();
-              if (!val) return alert('Pega un HotLink válido primero.');
-              await api(`/items/hotmart_candidates/${id}`, {
+              await api(`/items/tasks/${btn.getAttribute('data-complete-task')}`, {
                 method: 'PATCH',
-                body: JSON.stringify({ hotlink: val, status: 'selected' }),
+                body: JSON.stringify({ status: 'done' }),
               });
               load();
             });
           });
 
-          document.querySelectorAll('[data-complete-task]').forEach((btn) => {
+          document.querySelectorAll('[data-save-hl]').forEach((btn) => {
             btn.addEventListener('click', async () => {
-              const id = btn.getAttribute('data-complete-task');
-              await api(`/items/tasks/${id}`, {
+              const id = btn.getAttribute('data-save-hl');
+              const val = document.querySelector(`[data-hl-input="${id}"]`).value.trim();
+              if (!val) return alert('Pega un HotLink válido.');
+              await api(`/items/hotmart_candidates/${id}`, {
                 method: 'PATCH',
-                body: JSON.stringify({ status: 'done' }),
+                body: JSON.stringify({ hotlink: val }),
+              });
+              load();
+            });
+          });
+
+          document.querySelectorAll('[data-save-aff]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-save-aff');
+              const val = document.querySelector(`[data-aff-input="${id}"]`).value.trim();
+              if (!val) return alert('Pega tu enlace de afiliado aprobado.');
+              await api(`/items/affiliate_programs/${id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ url_es: val, url_en: val, status: 'active' }),
               });
               load();
             });
