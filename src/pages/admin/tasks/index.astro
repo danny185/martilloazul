@@ -124,12 +124,14 @@ import '../../../styles/global.css';
         async function load() {
           const [tasksRes, hotmartRes, affRes] = await Promise.all([
             api('/items/tasks?filter[status][_neq]=done&sort=priority,id&limit=-1'),
-            api('/items/hotmart_candidates?filter[status][_in]=selected,winner&sort=-temperature&limit=-1'),
+            api('/items/hotmart_candidates?filter[active][_eq]=true&sort=-temperature&limit=-1'),
             api('/items/affiliate_programs?filter[approval_priority][_lte]=2&sort=approval_priority,name&limit=-1'),
           ]);
 
           const openTasks = tasksRes.data || [];
-          const selectedMissingHl = (hotmartRes.data || []).filter((p) => !p.hotlink || !p.hotlink.trim());
+          const activeHotmart = hotmartRes.data || [];
+          const missingHotlink = activeHotmart.filter((p) => !p.hotlink || !p.hotlink.trim());
+          const missingPixel = activeHotmart.filter((p) => p.hotlink && p.hotlink.trim() && !p.pixel_capi_configured);
           const pendingAffiliates = (affRes.data || []).filter((a) => looksLikeGenericUrl(a.url_es));
 
           // Render Block 1
@@ -153,13 +155,13 @@ import '../../../styles/global.css';
                 .join('')
             : '<p class="rounded-xl border border-green-200 bg-green-50 p-4 text-xs font-semibold text-green-800">✓ Todas las tareas de lanzamiento completadas.</p>';
 
-          // Render Block 2 (ONLY selected/winner Hotmart missing HotLink in main view; SaaS in collapsible)
+          // Render Block 2 (Active Hotmart products missing HotLink OR missing Pixel+CAPI)
           const b2Cards = [];
-          for (const p of selectedMissingHl) {
+          for (const p of missingHotlink) {
             b2Cards.push(`
               <article class="rounded-2xl border border-red-200 bg-white p-5 shadow-xs">
                 <div class="mb-2 flex items-center justify-between gap-2">
-                  <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">P1 · Generar HotLink</span>
+                  <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">P1 · Paso 1: Generar HotLink</span>
                   <span class="text-xs font-semibold text-slate-500">🔥 ${p.temperature}° · $${p.commission_usd} comisión</span>
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
@@ -167,6 +169,23 @@ import '../../../styles/global.css';
                   ${p.market_url ? `<a href="${p.market_url}" target="_blank" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Abrir en Hotmart ↗</a>` : ''}
                   <input data-hl-input="${p.id}" type="url" placeholder="Pegar HotLink https://go.hotmart.com/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
                   <button data-save-hl="${p.id}" class="shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">Guardar HotLink</button>
+                </div>
+              </article>
+            `);
+          }
+
+          for (const p of missingPixel) {
+            b2Cards.push(`
+              <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-xs">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                  <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">P1 · Paso 2: Configurar Píxel + CAPI</span>
+                  <span class="text-xs font-semibold text-slate-500">Pixel ID: 1780239706377656</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
+                <p class="mt-1 text-xs text-slate-600">Ya tiene HotLink. Configura tu Pixel ID + Token CAPI en Hotmart (solo pagos inmediatos, InitiateCheckout + Purchase).</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <a href="https://app.hotmart.com/tools/pixel" target="_blank" class="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Abrir Píxel en Hotmart ↗</a>
+                  <button data-mark-pixel="${p.id}" class="rounded-lg bg-green-600 px-4 py-2 text-xs font-semibold text-white hover:bg-green-700">✓ Ya configuré Píxel + CAPI</button>
                 </div>
               </article>
             `);
@@ -219,6 +238,17 @@ import '../../../styles/global.css';
               await api(`/items/hotmart_candidates/${id}`, {
                 method: 'PATCH',
                 body: JSON.stringify({ hotlink: val }),
+              });
+              load();
+            });
+          });
+
+          document.querySelectorAll('[data-mark-pixel]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-mark-pixel');
+              await api(`/items/hotmart_candidates/${id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ pixel_capi_configured: true }),
               });
               load();
             });

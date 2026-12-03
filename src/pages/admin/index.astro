@@ -191,7 +191,7 @@ import '../../styles/global.css';
           const tasks = tasksRes.data || [];
           const hotmartAll = hotmartRes.data || [];
           const hotmart = hotmartAll.filter(
-            (h) => ['selected', 'winner'].includes(h.status) && (!h.hotlink || !h.hotlink.trim())
+            (h) => Boolean(h.active) && (!h.hotlink || !h.hotlink.trim())
           );
           const affiliates = affRes.data || [];
 
