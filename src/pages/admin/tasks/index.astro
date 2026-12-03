@@ -131,12 +131,20 @@ import '../../../styles/global.css';
           ]);
 
           const openTasks = tasksRes.data || [];
-          const activeProductIds = new Set(
-            (campsRes.data || []).flatMap((c) =>
-              Array.isArray(c.product_ids) && c.product_ids.length ? c.product_ids.map(Number) : c.product_id ? [Number(c.product_id)] : []
-            )
-          );
-          const campaignProducts = (hotmartRes.data || []).filter((p) => activeProductIds.has(p.id));
+          const activeCampaigns = campsRes.data || [];
+          const campaignsByProduct = new Map();
+          for (const c of activeCampaigns) {
+            const ids = Array.isArray(c.product_ids) && c.product_ids.length
+              ? c.product_ids.map(Number)
+              : c.product_id
+                ? [Number(c.product_id)]
+                : [];
+            for (const pid of ids) {
+              if (!campaignsByProduct.has(pid)) campaignsByProduct.set(pid, []);
+              campaignsByProduct.get(pid).push(c);
+            }
+          }
+          const campaignProducts = (hotmartRes.data || []).filter((p) => campaignsByProduct.has(p.id));
           const missingHotlink = campaignProducts.filter((p) => !p.hotlink || !p.hotlink.trim());
           const missingPixel = campaignProducts.filter((p) => p.hotlink && p.hotlink.trim() && !p.pixel_capi_configured);
           const pendingAffiliates = (affRes.data || []).filter((a) => looksLikeGenericUrl(a.url_es));
@@ -162,8 +170,16 @@ import '../../../styles/global.css';
                 .join('')
             : '<p class="rounded-xl border border-green-200 bg-green-50 p-4 text-xs font-semibold text-green-800">✓ Todas las tareas de lanzamiento completadas.</p>';
 
-          // Render Block 2 (Active Hotmart products missing HotLink OR missing Pixel+CAPI)
+          // Render Block 2 (Active Hotmart products missing HotLink OR missing Pixel+CAPI, with linked campaign badges)
           const b2Cards = [];
+          const renderCampBadges = (pid) =>
+            (campaignsByProduct.get(pid) || [])
+              .map(
+                (c) =>
+                  `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${c.name} (${c.theme || 'evergreen'})</span>`
+              )
+              .join(' ');
+
           for (const p of missingHotlink) {
             b2Cards.push(`
               <article class="rounded-2xl border border-red-200 bg-white p-5 shadow-xs">
@@ -172,6 +188,10 @@ import '../../../styles/global.css';
                   <span class="text-xs font-semibold text-slate-500">🔥 ${p.temperature}° · $${p.commission_usd} comisión</span>
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-slate-500">Campañas:</span>
+                  ${renderCampBadges(p.id)}
+                </div>
                 <div class="mt-3 flex flex-col gap-2 sm:flex-row">
                   ${p.market_url ? `<a href="${p.market_url}" target="_blank" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Abrir en Hotmart ↗</a>` : ''}
                   <input data-hl-input="${p.id}" type="url" placeholder="Pegar HotLink https://go.hotmart.com/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
@@ -189,7 +209,11 @@ import '../../../styles/global.css';
                   <span class="text-xs font-semibold text-slate-500">Pixel ID: 1780239706377656</span>
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
-                <p class="mt-1 text-xs text-slate-600">Ya tiene HotLink. Configura tu Pixel ID + Token CAPI en Hotmart (solo pagos inmediatos, InitiateCheckout + Purchase).</p>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-slate-500">Campañas:</span>
+                  ${renderCampBadges(p.id)}
+                </div>
+                <p class="mt-1.5 text-xs text-slate-600">Ya tiene HotLink. Configura tu Pixel ID + Token CAPI en Hotmart (solo pagos inmediatos, InitiateCheckout + Purchase).</p>
                 <div class="mt-3 flex flex-wrap gap-2">
                   <a href="https://app.hotmart.com/tools/pixel" target="_blank" class="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Abrir Píxel en Hotmart ↗</a>
                   <button data-mark-pixel="${p.id}" class="rounded-lg bg-green-600 px-4 py-2 text-xs font-semibold text-white hover:bg-green-700">✓ Ya configuré Píxel + CAPI</button>
