@@ -82,8 +82,20 @@ export const LANDING_THEMES: Record<LandingThemeId, LandingTheme> = {
   },
 };
 
+export function detectSeasonalTheme(now: Date = new Date()): LandingThemeId {
+  const m = now.getMonth() + 1; // 1-12
+  const d = now.getDate();      // 1-31
+  const md = m * 100 + d;
+
+  if (md >= 1015 && md <= 1102) return 'halloween';
+  if (md >= 1118 && md <= 1202) return 'blackfriday';
+  if (md >= 1203 && md <= 1226) return 'navidad';
+  if (md >= 1227 || md <= 115) return 'anonuevo';
+  return 'evergreen';
+}
+
 export const ACTIVE_SITE_THEME: LandingThemeId =
-  ((import.meta.env.PUBLIC_SITE_THEME || 'evergreen').toLowerCase() as LandingThemeId);
+  ((import.meta.env.PUBLIC_SITE_THEME || detectSeasonalTheme()).toLowerCase() as LandingThemeId);
 
 export function getLandingTheme(theme?: string): LandingTheme {
   const key = (theme || ACTIVE_SITE_THEME).toLowerCase() as LandingThemeId;
