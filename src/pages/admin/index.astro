@@ -1,0 +1,318 @@
+---
+import '../../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Panel de Control | Martillo Azul</title>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <div class="flex items-center gap-2 font-bold text-slate-900">
+          <span class="inline-block h-3.5 w-3.5 rounded-sm bg-blue-700"></span>
+          <span>Martillo Azul · Panel</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <a href="/es/" target="_blank" class="text-slate-600 hover:text-blue-700">Ver sitio ↗</a>
+          <button
+            id="logoutBtn"
+            type="button"
+            class="hidden rounded-md border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-4 py-6">
+      <!-- Login screen -->
+      <section id="loginView" class="mx-auto mt-8 max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <h1 class="mb-1 text-xl font-bold text-slate-900">Conectar con Directus</h1>
+        <p class="mb-5 text-sm text-slate-500">Inicia sesión para cargar tus tareas, ofertas Hotmart y afiliados.</p>
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="apiUrl" class="mb-1 block text-xs font-semibold text-slate-700">URL de Directus</label>
+            <input
+              id="apiUrl"
+              type="url"
+              required
+              value="http://localhost:8055"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label for="email" class="mb-1 block text-xs font-semibold text-slate-700">Correo</label>
+            <input
+              id="email"
+              type="email"
+              required
+              value="contacto@martilloazul.com"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label for="password" class="mb-1 block text-xs font-semibold text-slate-700">Contraseña</label>
+            <input
+              id="password"
+              type="password"
+              required
+              placeholder="Tu contraseña de Directus"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <p id="loginErr" class="hidden rounded-lg bg-red-50 p-2.5 text-xs text-red-700"></p>
+          <button
+            type="submit"
+            class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            Entrar al Panel
+          </button>
+        </form>
+      </section>
+
+      <!-- Human Dashboard -->
+      <div id="appView" class="hidden space-y-8">
+        <!-- KPI Summary -->
+        <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-xs font-medium text-slate-500">Tareas pendientes</p>
+            <p id="kpiTasks" class="mt-1 text-2xl font-extrabold text-amber-600">—</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-xs font-medium text-slate-500">Ofertas Hotmart</p>
+            <p id="kpiHotmart" class="mt-1 text-2xl font-extrabold text-red-600">—</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-xs font-medium text-slate-500">Afiliados activos</p>
+            <p id="kpiAffiliates" class="mt-1 text-2xl font-extrabold text-green-600">—</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-xs font-medium text-slate-500">Landing Crashing</p>
+            <a
+              href="/es/l/claude-code-expert/"
+              target="_blank"
+              class="mt-1 inline-block text-sm font-bold text-blue-700 hover:underline"
+            >
+              Claude Code ↗
+            </a>
+          </div>
+        </section>
+
+        <!-- Block 1: Tareas de Hoy -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 class="text-lg font-bold text-slate-900">1. Mis Tareas Pendientes</h2>
+            <form id="newTaskForm" class="flex gap-2">
+              <input
+                id="newTaskTitle"
+                type="text"
+                required
+                placeholder="Agregar nueva tarea..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:w-64"
+              />
+              <button
+                type="submit"
+                class="shrink-0 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+              >
+                + Agregar
+              </button>
+            </form>
+          </div>
+          <div id="tasksList" class="divide-y divide-slate-100"></div>
+        </section>
+
+        <!-- Block 2: Ofertas Hotmart -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <h2 class="mb-4 text-lg font-bold text-slate-900">2. Ofertas Hotmart (Crashing)</h2>
+          <div id="hotmartList" class="grid gap-4 md:grid-cols-2"></div>
+        </section>
+
+        <!-- Block 3: Programas de Afiliados -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-slate-900">3. Programas de Afiliados (por velocidad de aprobación)</h2>
+          </div>
+          <div id="affiliatesList" class="divide-y divide-slate-100"></div>
+        </section>
+      </div>
+    </main>
+
+    <script is:inline>
+      (function () {
+        const $ = (id) => document.getElementById(id);
+        let token = sessionStorage.getItem('ma_directus_token') || '';
+        let apiUrl = sessionStorage.getItem('ma_directus_url') || 'http://localhost:8055';
+
+        async function api(path, opts = {}) {
+          const res = await fetch(`${apiUrl}${path}`, {
+            ...opts,
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              ...(opts.headers || {}),
+            },
+          });
+          if (res.status === 401) {
+            logout();
+            throw new Error('Sesión expirada');
+          }
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.errors?.[0]?.message || `HTTP ${res.status}`);
+          return data;
+        }
+
+        function logout() {
+          token = '';
+          sessionStorage.removeItem('ma_directus_token');
+          $('appView').classList.add('hidden');
+          $('logoutBtn').classList.add('hidden');
+          $('loginView').classList.remove('hidden');
+        }
+
+        async function loadAll() {
+          const [tasksRes, hotmartRes, affRes] = await Promise.all([
+            api('/items/tasks?sort=status,priority&limit=-1'),
+            api('/items/hotmart_candidates?sort=-temperature&limit=-1'),
+            api('/items/affiliate_programs?sort=approval_priority,name&limit=-1'),
+          ]);
+
+          const tasks = tasksRes.data || [];
+          const hotmart = hotmartRes.data || [];
+          const affiliates = affRes.data || [];
+
+          $('kpiTasks').textContent = tasks.filter((t) => t.status !== 'done').length;
+          $('kpiHotmart').textContent = hotmart.length;
+          $('kpiAffiliates').textContent = affiliates.filter((a) => a.status === 'active').length;
+
+          // Render tasks
+          $('tasksList').innerHTML = tasks
+            .map((t) => {
+              const isDone = t.status === 'done';
+              return `
+                <div class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex items-start gap-3">
+                    <button data-toggle-task="${t.id}" data-status="${t.status}" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${isDone ? 'border-green-600 bg-green-600 text-white' : 'border-slate-300 bg-white'} text-xs">
+                      ${isDone ? '✓' : ''}
+                    </button>
+                    <div>
+                      <p class="text-sm font-semibold ${isDone ? 'text-slate-400 line-through' : 'text-slate-900'}">${t.title}</p>
+                      ${t.notes ? `<p class="text-xs text-slate-500">${t.notes}</p>` : ''}
+                    </div>
+                  </div>
+                  ${t.action_url ? `<a href="${t.action_url}" target="_blank" class="shrink-0 text-xs font-semibold text-blue-700 hover:underline">Abrir enlace →</a>` : ''}
+                </div>`;
+            })
+            .join('');
+
+          document.querySelectorAll('[data-toggle-task]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-toggle-task');
+              const next = btn.getAttribute('data-status') === 'done' ? 'todo' : 'done';
+              await api(`/items/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ status: next }) });
+              loadAll();
+            });
+          });
+
+          // Render Hotmart
+          $('hotmartList').innerHTML = hotmart
+            .map(
+              (h) => `
+              <div class="flex flex-col justify-between rounded-xl border border-slate-200 p-4">
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-2">
+                    <span class="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-bold text-red-700">🔥 ${h.temperature}°</span>
+                    <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">${h.status}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-900">${h.name}</h3>
+                  <p class="mt-1 text-xs text-slate-600">Precio: <strong>$${h.price_usd}</strong> · Comisión: <strong class="text-green-700">$${h.commission_usd} (${h.commission_pct}%)</strong></p>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-3 text-xs font-semibold">
+                  ${h.market_url ? `<a href="${h.market_url}" target="_blank" class="text-blue-700 hover:underline">Ver en Hotmart ↗</a>` : ''}
+                  ${h.hotlink ? `<button data-copy="${h.hotlink}" class="text-green-700 hover:underline">Copiar HotLink</button>` : ''}
+                </div>
+              </div>`
+            )
+            .join('');
+
+          // Render Affiliates
+          $('affiliatesList').innerHTML = affiliates
+            .map(
+              (a) => `
+              <div class="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <span class="text-sm font-semibold text-slate-900">${a.name}</span>
+                  <span class="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">${a.approval_speed || a.silo}</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-semibold">
+                  <button data-copy="https://martilloazul.com/go/${a.slug}-es" class="text-slate-600 hover:text-blue-700">Copiar /go/${a.slug}-es</button>
+                  ${a.signup_url ? `<a href="${a.signup_url}" target="_blank" class="text-blue-700 hover:underline">Registro ↗</a>` : ''}
+                </div>
+              </div>`
+            )
+            .join('');
+
+          document.querySelectorAll('[data-copy]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              navigator.clipboard.writeText(btn.getAttribute('data-copy'));
+              const orig = btn.textContent;
+              btn.textContent = '¡Copiado!';
+              setTimeout(() => (btn.textContent = orig), 1200);
+            });
+          });
+        }
+
+        $('loginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          $('loginErr').classList.add('hidden');
+          apiUrl = $('apiUrl').value.trim().replace(/\/$/, '');
+          try {
+            const res = await fetch(`${apiUrl}/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.errors?.[0]?.message || 'Credenciales inválidas');
+            token = data.data.access_token;
+            sessionStorage.setItem('ma_directus_token', token);
+            sessionStorage.setItem('ma_directus_url', apiUrl);
+            $('loginView').classList.add('hidden');
+            $('appView').classList.remove('hidden');
+            $('logoutBtn').classList.remove('hidden');
+            await loadAll();
+          } catch (err) {
+            $('loginErr').textContent = err.message;
+            $('loginErr').classList.remove('hidden');
+          }
+        });
+
+        $('newTaskForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = $('newTaskTitle').value.trim();
+          if (!title) return;
+          await api('/items/tasks', {
+            method: 'POST',
+            body: JSON.stringify({ title, priority: 2, status: 'todo', category: 'general' }),
+          });
+          $('newTaskTitle').value = '';
+          loadAll();
+        });
+
+        $('logoutBtn').addEventListener('click', logout);
+
+        if (token) {
+          $('loginView').classList.add('hidden');
+          $('appView').classList.remove('hidden');
+          $('logoutBtn').classList.remove('hidden');
+          loadAll().catch(() => logout());
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -17,6 +17,8 @@ services:
       DB_USER: "martilloazul"
       DB_PASSWORD: "martilloazul_dev_pg"
       WEBSOCKETS_ENABLED: "false"
+      CORS_ENABLED: "true"
+      CORS_ORIGIN: "true"
     networks:
       - dnny_dnny_net
 
