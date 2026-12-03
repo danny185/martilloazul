@@ -1,0 +1,34 @@
+---
+interface Props {
+  brand: string;
+  size?: 'sm' | 'md';
+}
+
+const { brand, size = 'md' } = Astro.props;
+const dim = size === 'sm' ? 'h-6 w-6' : 'h-7 w-7';
+const textCls = size === 'sm' ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+---
+
+<span class="inline-flex items-center gap-2.5">
+  <svg
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+    class={`${dim} shrink-0`}
+  >
+    <defs>
+      <linearGradient id="brand-ma-g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#1d4ed8" />
+        <stop offset="100%" stop-color="#2563eb" />
+      </linearGradient>
+    </defs>
+    <rect width="32" height="32" rx="8" fill="url(#brand-ma-g)" />
+    <path
+      d="M8 10.5C8 9.67 8.67 9 9.5 9H21.5L24 12.5L21.5 15H17.5V23.5C17.5 24.33 16.83 25 16 25H13.5C12.67 25 12 24.33 12 23.5V15H9.5C8.67 15 8 14.33 8 13.5V10.5Z"
+      fill="#ffffff"
+    />
+  </svg>
+  <span class={`font-extrabold tracking-tight text-copy-primary ${textCls}`} style="font-family: var(--font-heading);">
+    {brand}
+  </span>
+</span>

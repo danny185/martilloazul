@@ -1,14 +1,38 @@
 [
   {
-    "campaignSlug": "ano-nuevo-ia-2027",
-    "campaignName": "Año Nuevo 2027: Domina IA sin Código",
-    "theme": "anonuevo",
+    "campaignSlug": "campana-crashing-martillo-azul-q1",
+    "campaignName": "Campaña Validación Crashing Q1 — Martillo Azul",
+    "theme": "evergreen",
     "productSlug": "inmersion-claude-code-expert",
     "productName": "Inmersión Claude Code Expert",
-    "category": "Tecnología de la información",
+    "category": "IA y Tecnología",
     "priceUsd": 27,
     "hotlink": "https://go.hotmart.com/Q108761472H",
     "pixelId": "1780239706377656",
-    "notes": "Silo IA y Libertad Digital: propósito de año nuevo."
+    "notes": "Generada desde NotebookLM (Campañas Martillo Azul). Copy on-page + 9 ángulos Meta Ads guardados en docs/campanas-notebooklm.md."
+  },
+  {
+    "campaignSlug": "campana-crashing-martillo-azul-q1",
+    "campaignName": "Campaña Validación Crashing Q1 — Martillo Azul",
+    "theme": "evergreen",
+    "productSlug": "ia-conferencia",
+    "productName": "IA Conferencia",
+    "category": "IA y Tecnología",
+    "priceUsd": 19.99,
+    "hotlink": "https://go.hotmart.com/Q108778680L",
+    "pixelId": "1780239706377656",
+    "notes": "Generada desde NotebookLM (Campañas Martillo Azul). Copy on-page + 9 ángulos Meta Ads guardados en docs/campanas-notebooklm.md."
+  },
+  {
+    "campaignSlug": "campana-crashing-martillo-azul-q1",
+    "campaignName": "Campaña Validación Crashing Q1 — Martillo Azul",
+    "theme": "evergreen",
+    "productSlug": "velas-artesanales-para-emprender",
+    "productName": "Velas artesanales para emprender",
+    "category": "Negocios y Finanzas",
+    "priceUsd": 100,
+    "hotlink": "https://go.hotmart.com/C108778684O",
+    "pixelId": "1780239706377656",
+    "notes": "Generada desde NotebookLM (Campañas Martillo Azul). Copy on-page + 9 ángulos Meta Ads guardados en docs/campanas-notebooklm.md."
   }
 ]

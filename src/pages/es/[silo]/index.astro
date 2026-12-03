@@ -1,7 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import AffiliateDisclosure from '../../../components/AffiliateDisclosure.astro';
+import SiloView from '../../../components/SiloView.astro';
 import { siloMeta, type SiloId } from '../../../i18n/silos';
 
 export async function getStaticPaths() {
@@ -12,56 +10,6 @@ export async function getStaticPaths() {
 }
 
 const { siloId } = Astro.props;
-const meta = siloMeta[siloId].es;
-const guides = await getCollection(
-  'guides',
-  ({ data }) => data.lang === 'es' && data.silo === siloId
-);
 ---
 
-<BaseLayout
-  title={meta.title}
-  description={meta.description}
-  lang="es"
-  alternatePath={{
-    es: `/es/${siloMeta[siloId].es.segment}/`,
-    en: `/en/${siloMeta[siloId].en.segment}/`,
-  }}
->
-  <AffiliateDisclosure lang="es" />
-
-  <header class="mb-8">
-    <h1 class="mb-2 text-3xl font-extrabold text-slate-900">{meta.title}</h1>
-    <p class="text-slate-600">{meta.description}</p>
-  </header>
-
-  {
-    guides.length === 0 ? (
-      <p class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">
-        Próximamente publicaremos las primeras comparativas de esta categoría.
-      </p>
-    ) : (
-      <div class="grid gap-6 md:grid-cols-2">
-        {guides.map((guide) => (
-          <article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6">
-            <div>
-              <p class="mb-1 text-xs font-medium text-slate-500">Actualizado: {guide.data.updatedAt}</p>
-              <h2 class="mb-2 text-xl font-bold text-slate-900">
-                <a href={`/es/${meta.segment}/${guide.data.urlSlug}/`} class="hover:text-blue-700">
-                  {guide.data.title}
-                </a>
-              </h2>
-              <p class="text-sm text-slate-600">{guide.data.description}</p>
-            </div>
-            <a
-              href={`/es/${meta.segment}/${guide.data.urlSlug}/`}
-              class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline"
-            >
-              Leer comparativa →
-            </a>
-          </article>
-        ))}
-      </div>
-    )
-  }
-</BaseLayout>
+<SiloView lang="es" siloId={siloId} />

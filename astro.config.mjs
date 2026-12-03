@@ -1,10 +1,12 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://martilloazul.com',
   integrations: [
+    icon(),
     sitemap({
       i18n: {
         defaultLocale: 'es',

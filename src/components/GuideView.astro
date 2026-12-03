@@ -1,0 +1,99 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateDisclosure from './AffiliateDisclosure.astro';
+import AffiliateButton from './AffiliateButton.astro';
+import { siloMeta } from '../i18n/silos';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+  lang: Locale;
+}
+
+const { guide, lang } = Astro.props;
+const { Content } = await render(guide);
+const isEs = lang === 'es';
+const esSeg = siloMeta[guide.data.silo].es.segment;
+const enSeg = siloMeta[guide.data.silo].en.segment;
+const currentSeg = isEs ? esSeg : enSeg;
+const currentSiloTitle = siloMeta[guide.data.silo][lang].title;
+const siteUrl = Astro.site?.origin ?? 'https://martilloazul.com';
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: isEs ? 'Inicio' : 'Home', item: `${siteUrl}/${lang}/` },
+    { '@type': 'ListItem', position: 2, name: currentSiloTitle, item: `${siteUrl}/${lang}/${currentSeg}/` },
+    { '@type': 'ListItem', position: 3, name: guide.data.title, item: `${siteUrl}/${lang}/${currentSeg}/${guide.data.urlSlug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={guide.data.title}
+  description={guide.data.description}
+  lang={lang}
+  showReadingProgress={true}
+  alternatePath={
+    guide.data.alternateSlug
+      ? {
+          es: `/es/${esSeg}/${isEs ? guide.data.urlSlug : guide.data.alternateSlug}/`,
+          en: `/en/${enSeg}/${isEs ? guide.data.alternateSlug : guide.data.urlSlug}/`,
+        }
+      : undefined
+  }
+>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+
+  <AffiliateDisclosure lang={lang} />
+
+  <article class="mx-auto max-w-3xl">
+    <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-copy-muted">
+      <a href={`/${lang}/`} class="hover:text-brand-ink">{isEs ? 'Inicio' : 'Home'}</a>
+      <Icon name="lucide:chevron-right" class="h-3.5 w-3.5" aria-hidden="true" />
+      <a href={`/${lang}/${currentSeg}/`} class="hover:text-brand-ink">{currentSiloTitle}</a>
+      <Icon name="lucide:chevron-right" class="h-3.5 w-3.5" aria-hidden="true" />
+      <span class="truncate text-copy-primary">{guide.data.title}</span>
+    </nav>
+
+    <header class="mb-8">
+      <p class="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
+        <span>{currentSiloTitle}</span>
+        <span aria-hidden="true">·</span>
+        <span class="font-semibold text-copy-muted">
+          {isEs ? 'Actualizado' : 'Updated'} {guide.data.updatedAt}
+        </span>
+      </p>
+      <h1 class="mb-3 text-3xl font-extrabold leading-tight tracking-tight text-copy-primary sm:text-4xl">
+        {guide.data.title}
+      </h1>
+      <p class="text-base leading-relaxed text-copy-secondary sm:text-lg">{guide.data.description}</p>
+    </header>
+
+    {
+      guide.data.verdict && (
+        <section class="mb-8 rounded-2xl border border-line-subtle border-l-4 border-l-brand bg-card p-6 shadow-xs">
+          <div class="mb-2 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-ink">
+            <Icon name="lucide:award" class="h-4 w-4" aria-hidden="true" />
+            <h2>{isEs ? 'Veredicto rápido' : 'Quick Verdict'}</h2>
+          </div>
+          <p class="mb-5 text-sm leading-relaxed text-copy-primary sm:text-base">{guide.data.verdict}</p>
+          {guide.data.primaryAffiliateSlug && (
+            <AffiliateButton
+              slug={guide.data.primaryAffiliateSlug}
+              lang={lang}
+              label={guide.data.primaryCtaLabel ?? (isEs ? 'Ver oferta oficial' : 'Visit official site')}
+            />
+          )}
+        </section>
+      )
+    }
+
+    <div class="guide-prose prose prose-slate max-w-none dark:prose-invert prose-headings:font-extrabold prose-headings:tracking-tight prose-a:text-brand-ink prose-a:no-underline hover:prose-a:underline prose-strong:text-copy-primary">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

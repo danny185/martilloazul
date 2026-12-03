@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import LandingLayout from '../../../../layouts/LandingLayout.astro';
 import { getLandingTheme } from '../../../../lib/landingThemes';
 import campaignLandings from '../../../../data/campaign-landings.json';
@@ -20,8 +21,14 @@ const ov = (overridesMap as Record<string, any>)[item.productSlug] || {};
 
 const badge = ov.badge || `${item.campaignName} · ${item.category}`;
 const headline = ov.headline || item.productName;
-const subheadline = ov.subheadline || 'Formación práctica 100% online con acceso inmediato y respaldo oficial de Hotmart.';
-const priceLabel = ov.priceLabel || (item.priceUsd > 0 ? `Inversión única: $${item.priceUsd} USD` : '');
+const subheadline =
+  ov.subheadline || 'Formación práctica 100% online con acceso inmediato y respaldo oficial de Hotmart.';
+const offerPriceUsd: number = typeof ov.offerPriceUsd === 'number' ? ov.offerPriceUsd : item.priceUsd || 0;
+const regularPriceUsd: number | undefined =
+  typeof ov.regularPriceUsd === 'number' && ov.regularPriceUsd > offerPriceUsd ? ov.regularPriceUsd : undefined;
+const savingsPct = regularPriceUsd ? Math.round(((regularPriceUsd - offerPriceUsd) / regularPriceUsd) * 100) : 0;
+const formattedOffer = Number.isInteger(offerPriceUsd) ? `$${offerPriceUsd}` : `$${offerPriceUsd.toFixed(2)}`;
+const priceSublabel = ov.priceSublabel || 'Pago único · Acceso inmediato · Garantía de 7 días Hotmart';
 const ctaLabel = ov.ctaLabel || 'Quiero acceso inmediato';
 const bullets: string[] = ov.bullets || [
   'Acceso inmediato al área de miembros tras completar tu inscripción.',
@@ -37,75 +44,163 @@ const faq: Array<{ q: string; a: string }> = ov.faq || [];
   pixelId={item.pixelId}
   theme={item.theme}
 >
-  <section class={`rounded-2xl border p-6 shadow-sm sm:p-8 ${t.cardBg}`}>
-    <p class={`mb-3 inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${t.badgeBg}`}>
-      {badge}
-    </p>
+  <section class={`rounded-2xl border p-6 shadow-sm sm:p-8 ${t.cardBg} ${t.cardAccentBorder}`}>
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <span class={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${t.badgeBg}`}>
+        {badge}
+      </span>
+      {
+        ov.socialProof && (
+          <span class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">
+            <Icon name="lucide:star" class="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
+            <span>{ov.socialProof}</span>
+          </span>
+        )
+      }
+    </div>
 
-    <h1 class={`mb-3 text-2xl font-extrabold leading-tight sm:text-4xl ${t.headingText}`}>
+    <h1 class={`mb-3 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl ${t.headingText}`}>
       {headline}
     </h1>
 
-    <p class={`mb-4 text-base sm:text-lg ${t.subText}`}>
+    <p class={`mb-6 text-base leading-relaxed sm:text-lg ${t.subText}`}>
       {subheadline}
     </p>
 
-    {
-      ov.socialProof && (
-        <p class="mb-6 inline-block rounded-lg border border-amber-300/60 bg-amber-50/90 px-3 py-1.5 text-xs font-bold text-amber-900">
-          {ov.socialProof}
-        </p>
-      )
-    }
+    <!-- Caja de Oferta CRO -->
+    <div class="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center sm:p-6">
+      {
+        offerPriceUsd > 0 && (
+          <div class="mb-4">
+            <div class="flex flex-wrap items-baseline justify-center gap-2.5">
+              {regularPriceUsd && (
+                <span class="text-base font-semibold text-slate-400 line-through tabular-nums">
+                  ${regularPriceUsd} USD
+                </span>
+              )}
+              <span class="text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-5xl">
+                {formattedOffer}
+                <span class="ml-1 text-lg font-bold text-slate-600">USD</span>
+              </span>
+              {savingsPct > 0 && (
+                <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-800">
+                  Ahorras {savingsPct}%
+                </span>
+              )}
+            </div>
+            <p class="mt-2 text-xs font-semibold text-slate-600">{priceSublabel}</p>
+          </div>
+        )
+      }
 
-    <ul class="mb-6 space-y-3 text-sm sm:text-base">
-      {bullets.map((b) => (
-        <li class="flex items-start gap-2.5">
-          <span class={`mt-0.5 font-bold ${t.bulletIcon}`}>✓</span>
-          <span>{b}</span>
-        </li>
-      ))}
-    </ul>
+      <a
+        href={item.hotlink}
+        data-hotmart-cta
+        rel="nofollow sponsored noopener"
+        class={`flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-center text-base font-extrabold shadow-sm transition active:scale-[0.99] ${t.ctaBg}`}
+      >
+        <span>{ctaLabel}</span>
+        <Icon name="lucide:arrow-right" class="h-5 w-5 shrink-0" aria-hidden="true" />
+      </a>
 
-    {priceLabel && <p class="mb-4 text-center text-sm font-bold">{priceLabel}</p>}
+      <!-- Sellos de Confianza SVG inline (0 KB JS) -->
+      <div class="mt-4 grid grid-cols-3 gap-2 border-t border-slate-200 pt-4 text-[11px] font-semibold text-slate-600 sm:text-xs">
+        <div class="flex flex-col items-center gap-1">
+          <Icon name="lucide:shield-check" class="h-4 w-4 text-emerald-600" aria-hidden="true" />
+          <span>Garantía 7 días</span>
+        </div>
+        <div class="flex flex-col items-center gap-1">
+          <Icon name="lucide:lock" class="h-4 w-4 text-blue-700" aria-hidden="true" />
+          <span>Pago Hotmart SSL</span>
+        </div>
+        <div class="flex flex-col items-center gap-1">
+          <Icon name="lucide:zap" class="h-4 w-4 text-amber-600" aria-hidden="true" />
+          <span>Acceso inmediato</span>
+        </div>
+      </div>
+    </div>
 
-    <a
-      href={item.hotlink}
-      data-hotmart-cta
-      rel="nofollow sponsored noopener"
-      class={`flex min-h-14 w-full items-center justify-center rounded-xl px-6 py-4 text-center text-base font-extrabold shadow-sm transition active:scale-[0.99] ${t.ctaBg}`}
-    >
-      {ctaLabel} →
-    </a>
-
-    <p class="mt-3 text-center text-xs opacity-75">
-      Pago 100% seguro procesado por Hotmart · Garantía incondicional de 7 días.
-    </p>
+    <!-- Bullets de Beneficio -->
+    <div class="space-y-3">
+      <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">
+        Lo que logras con este programa
+      </h2>
+      <ul class="space-y-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+        {
+          bullets.map((b) => (
+            <li class="flex items-start gap-2.5">
+              <Icon name="lucide:check-circle-2" class={`mt-0.5 h-5 w-5 shrink-0 ${t.bulletIcon}`} aria-hidden="true" />
+              <span>{b}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </section>
 
+  <!-- Bloque de Garantía explícito -->
+  <section class="mt-6 flex items-start gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-slate-900 sm:p-6">
+    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+      <Icon name="lucide:shield-check" class="h-6 w-6" aria-hidden="true" />
+    </span>
+    <div>
+      <h2 class="mb-1 text-base font-extrabold text-slate-900">
+        Riesgo cero: 7 días de garantía incondicional
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        Tu compra está protegida directamente por la plataforma Hotmart. Si el contenido no cumple tus expectativas durante los primeros 7 días, solicitas el reembolso del 100% en un clic.
+      </p>
+    </div>
+  </section>
+
+  <!-- FAQ nativo animado (0 KB JS) -->
   {
     faq.length > 0 && (
-      <section class={`mt-6 rounded-2xl border p-6 shadow-xs sm:p-8 ${t.cardBg}`}>
-        <h2 class={`mb-4 text-lg font-extrabold ${t.headingText}`}>Preguntas frecuentes</h2>
+      <section aria-labelledby="faq-heading" class={`mt-6 rounded-2xl border p-6 shadow-xs sm:p-8 ${t.cardBg}`}>
+        <h2 id="faq-heading" class={`mb-4 text-lg font-extrabold ${t.headingText}`}>
+          Preguntas frecuentes
+        </h2>
         <div class="space-y-3">
-          {faq.map((f) => (
-            <details class="rounded-xl border border-slate-200/70 p-4" open>
-              <summary class="cursor-pointer text-sm font-bold">{f.q}</summary>
-              <p class={`mt-2 text-sm leading-relaxed ${t.subText}`}>{f.a}</p>
+          {faq.map((f, idx) => (
+            <details class="accordion-item group rounded-xl border border-slate-200 bg-slate-50/60 p-4" open={idx === 0}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-slate-900 [&::-webkit-details-marker]:hidden">
+                <span>{f.q}</span>
+                <Icon
+                  name="lucide:chevron-down"
+                  class="h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">{f.a}</p>
             </details>
           ))}
         </div>
+
         <div class="mt-6">
           <a
             href={item.hotlink}
             data-hotmart-cta
             rel="nofollow sponsored noopener"
-            class={`flex min-h-14 w-full items-center justify-center rounded-xl px-6 py-4 text-center text-base font-extrabold shadow-sm transition active:scale-[0.99] ${t.ctaBg}`}
+            class={`flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-center text-base font-extrabold shadow-sm transition active:scale-[0.99] ${t.ctaBg}`}
           >
-            {ctaLabel} →
+            <span>{ctaLabel}</span>
+            <Icon name="lucide:arrow-right" class="h-5 w-5 shrink-0" aria-hidden="true" />
           </a>
         </div>
       </section>
     )
   }
+
+  <!-- Sticky Bottom CTA Móvil (CSS puro, 0 KB JS) -->
+  <div class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.08)] sm:hidden">
+    <a
+      href={item.hotlink}
+      data-hotmart-cta
+      rel="nofollow sponsored noopener"
+      class={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-sm font-extrabold shadow-xs active:scale-[0.99] ${t.ctaBg}`}
+    >
+      <span>{ctaLabel}</span>
+      <Icon name="lucide:arrow-right" class="h-4 w-4 shrink-0" aria-hidden="true" />
+    </a>
+  </div>
 </LandingLayout>

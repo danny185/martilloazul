@@ -1,0 +1,265 @@
+---
+import { getCollection } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateDisclosure from './AffiliateDisclosure.astro';
+import { ui, type Locale } from '../i18n/ui';
+import { siloMeta } from '../i18n/silos';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const isEs = lang === 'es';
+const allGuides = await getCollection('guides', ({ data }) => data.lang === lang);
+
+const countBySilo = {
+  software: allGuides.filter((g) => g.data.silo === 'software').length,
+  ai: allGuides.filter((g) => g.data.silo === 'ai').length,
+  courses: allGuides.filter((g) => g.data.silo === 'courses').length,
+};
+
+const featuredGuides = allGuides.slice(0, 3);
+
+const quickLinks = isEs
+  ? [
+      { label: 'Hosting y Cloud', href: t.silos[0].href, icon: 'lucide:server' },
+      { label: 'Agentes e IA', href: t.silos[1].href, icon: 'lucide:bot' },
+      { label: 'Cursos Prácticos', href: t.silos[2].href, icon: 'lucide:graduation-cap' },
+    ]
+  : [
+      { label: 'Hosting & Cloud', href: t.silos[0].href, icon: 'lucide:server' },
+      { label: 'AI & Automation', href: t.silos[1].href, icon: 'lucide:bot' },
+      { label: 'Practical Courses', href: t.silos[2].href, icon: 'lucide:graduation-cap' },
+    ];
+
+const trustPillars = isEs
+  ? [
+      {
+        icon: 'lucide:shield-check',
+        title: 'Criterio Independiente',
+        desc: 'Evaluamos costo total, curva de aprendizaje y soporte real antes de recomendar una plataforma.',
+      },
+      {
+        icon: 'lucide:refresh-cw',
+        title: 'Precios Actualizados',
+        desc: 'Revisamos planes, límites y condiciones de cada herramienta para evitar sorpresas en tu suscripción.',
+      },
+      {
+        icon: 'lucide:eye',
+        title: 'Transparencia Total',
+        desc: 'Nuestros enlaces de afiliado financian el portal sin costo extra para ti y nunca compran nuestro veredicto.',
+      },
+    ]
+  : [
+      {
+        icon: 'lucide:shield-check',
+        title: 'Independent Criteria',
+        desc: 'We evaluate total cost, learning curve, and real support before recommending any platform.',
+      },
+      {
+        icon: 'lucide:refresh-cw',
+        title: 'Up-to-Date Pricing',
+        desc: 'We regularly review plans, limits, and terms so you never get caught by hidden renewal fees.',
+      },
+      {
+        icon: 'lucide:eye',
+        title: 'Full Transparency',
+        desc: 'Affiliate links fund our research at zero extra cost to you and never influence our editorial verdict.',
+      },
+    ];
+---
+
+<BaseLayout
+  title={t.slogan}
+  description={t.hero.subtitle}
+  lang={lang}
+  alternatePath={{ es: '/es/', en: '/en/' }}
+>
+  <AffiliateDisclosure lang={lang} />
+
+  <!-- Hero Editorial -->
+  <section class="mb-10 rounded-2xl border border-line-subtle bg-card p-6 shadow-xs sm:p-10">
+    <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-line-subtle bg-brand-light px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-ink">
+      <Icon name="lucide:sparkles" class="h-3.5 w-3.5" aria-hidden="true" />
+      <span>
+        {isEs ? `Auditoría de Software, IA y Formación · ${allGuides.length} Guías Activas` : `Software, AI & Course Reviews · ${allGuides.length} Active Guides`}
+      </span>
+    </div>
+
+    <h1 class="mb-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-copy-primary sm:text-5xl">
+      {t.hero.title}
+    </h1>
+
+    <p class="mb-7 max-w-2xl text-base leading-relaxed text-copy-secondary sm:text-lg">
+      {t.hero.subtitle}
+    </p>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href={t.silos[1].href}
+        class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-brand-hover"
+      >
+        <span>{isEs ? 'Explorar Guías de IA' : 'Explore AI Guides'}</span>
+        <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
+      </a>
+
+      <div class="flex flex-wrap gap-2">
+        {
+          quickLinks.map((ql) => (
+            <a
+              href={ql.href}
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-elevated px-3.5 py-2 text-xs font-semibold text-copy-primary transition hover:border-brand-ink hover:text-brand-ink"
+            >
+              <Icon name={ql.icon} class="h-3.5 w-3.5 text-brand-ink" aria-hidden="true" />
+              <span>{ql.label}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Grid de Silos -->
+  <section class="mb-12">
+    <div class="mb-4 flex items-end justify-between">
+      <h2 class="text-xl font-extrabold tracking-tight text-copy-primary sm:text-2xl">
+        {isEs ? 'Categorías Principales' : 'Core Categories'}
+      </h2>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-3">
+      <!-- Silo Destacado (IA y Automatización) -->
+      <article class="flex flex-col justify-between rounded-2xl border border-line-subtle border-t-4 border-t-brand bg-card p-6 shadow-xs transition hover:border-brand-ink md:col-span-2">
+        <div>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-light text-brand-ink">
+              <Icon name="lucide:bot" class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span class="rounded-full bg-badge-bg px-2.5 py-1 text-xs font-bold text-badge-text">
+              {isEs ? `Alta Demanda · ${countBySilo.ai} guías` : `High Demand · ${countBySilo.ai} guides`}
+            </span>
+          </div>
+          <h3 class="mb-2 text-xl font-extrabold text-copy-primary">{t.silos[1].title}</h3>
+          <p class="text-sm leading-relaxed text-copy-secondary">{t.silos[1].description}</p>
+        </div>
+        <a
+          href={t.silos[1].href}
+          class="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink hover:underline"
+        >
+          <span>{t.hero.ctaPrimary}</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </article>
+
+      <!-- Silo Software & Hosting -->
+      <article class="flex flex-col justify-between rounded-2xl border border-line-subtle bg-card p-6 shadow-xs transition hover:border-brand-ink">
+        <div>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-elevated text-brand-ink">
+              <Icon name="lucide:server" class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span class="text-xs font-semibold text-copy-muted">
+              {countBySilo.software} {isEs ? 'guías' : 'guides'}
+            </span>
+          </div>
+          <h3 class="mb-2 text-lg font-extrabold text-copy-primary">{t.silos[0].title}</h3>
+          <p class="text-sm leading-relaxed text-copy-secondary">{t.silos[0].description}</p>
+        </div>
+        <a
+          href={t.silos[0].href}
+          class="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink hover:underline"
+        >
+          <span>{t.hero.ctaPrimary}</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </article>
+
+      <!-- Silo Cursos -->
+      <article class="flex flex-col justify-between rounded-2xl border border-line-subtle bg-card p-6 shadow-xs transition hover:border-brand-ink md:col-span-3 sm:flex-row sm:items-center sm:gap-6">
+        <div class="flex items-start gap-4">
+          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-action-light text-action">
+            <Icon name="lucide:graduation-cap" class="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <div class="mb-1 flex items-center gap-2">
+              <h3 class="text-lg font-extrabold text-copy-primary">{t.silos[2].title}</h3>
+              <span class="text-xs font-semibold text-copy-muted">
+                · {countBySilo.courses} {isEs ? 'guías' : 'guides'}
+              </span>
+            </div>
+            <p class="text-sm leading-relaxed text-copy-secondary">{t.silos[2].description}</p>
+          </div>
+        </div>
+        <a
+          href={t.silos[2].href}
+          class="mt-4 inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-line-strong bg-elevated px-4 py-2.5 text-sm font-bold text-copy-primary transition hover:border-brand-ink hover:text-brand-ink sm:mt-0"
+        >
+          <span>{t.hero.ctaPrimary}</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Guías Pilar Destacadas -->
+  {
+    featuredGuides.length > 0 && (
+      <section class="mb-12">
+        <h2 class="mb-4 text-xl font-extrabold tracking-tight text-copy-primary sm:text-2xl">
+          {isEs ? 'Comparativas Recientes' : 'Latest Comparisons'}
+        </h2>
+        <div class="grid gap-5 md:grid-cols-3">
+          {featuredGuides.map((guide) => {
+            const seg = siloMeta[guide.data.silo][lang].segment;
+            const siloTitle = siloMeta[guide.data.silo][lang].title;
+            return (
+              <article class="flex flex-col justify-between rounded-2xl border border-line-subtle bg-card p-5 shadow-xs transition hover:border-brand-ink">
+                <div>
+                  <p class="mb-2 text-xs font-bold uppercase tracking-wider text-brand-ink">{siloTitle}</p>
+                  <h3 class="mb-2 text-base font-extrabold leading-snug text-copy-primary">
+                    <a href={`/${lang}/${seg}/${guide.data.urlSlug}/`} class="hover:text-brand-ink">
+                      {guide.data.title}
+                    </a>
+                  </h3>
+                  <p class="line-clamp-3 text-xs leading-relaxed text-copy-secondary">{guide.data.description}</p>
+                </div>
+                <a
+                  href={`/${lang}/${seg}/${guide.data.urlSlug}/`}
+                  class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand-ink hover:underline"
+                >
+                  <span>{isEs ? 'Leer comparativa' : 'Read comparison'}</span>
+                  <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Autoridad y Metodología Editorial -->
+  <section class="rounded-2xl border border-line-subtle bg-card p-6 sm:p-8">
+    <h2 class="mb-6 text-lg font-extrabold tracking-tight text-copy-primary sm:text-xl">
+      {isEs ? 'Cómo evaluamos en Martillo Azul' : 'How We Evaluate at Martillo Azul'}
+    </h2>
+    <div class="grid gap-6 md:grid-cols-3">
+      {
+        trustPillars.map((pillar) => (
+          <div class="flex items-start gap-3">
+            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-light text-brand-ink">
+              <Icon name={pillar.icon} class="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 class="mb-1 text-sm font-bold text-copy-primary">{pillar.title}</h3>
+              <p class="text-xs leading-relaxed text-copy-secondary">{pillar.desc}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,8 +1,9 @@
 {
   "inmersion-claude-code-expert": {
     "badge": "IA y Automatización · Acceso Inmediato",
-    "socialProof": "★ Programa práctico de 4 horas · Respaldado por Hotmart",
-    "priceLabel": "Pago único: $27 USD · Garantía de 7 días",
+    "socialProof": "Programa práctico de 4 horas · Respaldado por Hotmart",
+    "offerPriceUsd": 27,
+    "priceSublabel": "Pago único · Acceso inmediato de por vida · Sin mensualidades",
     "ctaLabel": "Acceder hoy por $27 USD",
     "headline": "Aprende a Dirigir Asistentes de IA en Claude Code y Automatiza los Procesos Técnicos de tu Negocio",
     "subheadline": "El método paso a paso para profesionales y emprendedores que quieren desplegar flujos de trabajo inteligentes en su operación sin programar ni depender de terceros.",
@@ -25,8 +26,9 @@
   },
   "ia-conferencia": {
     "badge": "IA y Productividad · Sesión Intensiva 4h",
-    "socialProof": "★ 100% práctico · Pago único sin mensualidades",
-    "priceLabel": "Pago único: $19.99 USD · Garantía de 7 días",
+    "socialProof": "100% práctico · Pago único sin mensualidades",
+    "offerPriceUsd": 19.99,
+    "priceSublabel": "Pago único · Grabación en HD incluida · Sin suscripciones",
     "ctaLabel": "Acceder ahora por $19.99 USD",
     "headline": "Domina las Herramientas Prácticas de Inteligencia Artificial que Multiplican tu Eficiencia Diaria",
     "subheadline": "Sesión intensiva de 4 horas diseñada para eliminar tareas repetitivas y actualizar la gestión de tu negocio con tecnología accesible.",
@@ -49,9 +51,12 @@
   },
   "velas-artesanales-para-emprender": {
     "badge": "Oficios Rentables · Desde Casa",
-    "socialProof": "★ 4.8 / 5 calificación de alumnos · Comunidad activa",
-    "priceLabel": "Precio especial Crashing: $30 USD (regular $100 USD)",
-    "ctaLabel": "Inscribirme hoy con descuento",
+    "socialProof": "4.8 / 5.0 calificación de alumnos · Comunidad activa",
+    "rating": "4.8",
+    "offerPriceUsd": 30,
+    "regularPriceUsd": 100,
+    "priceSublabel": "Pago único con descuento promocional · Acceso inmediato",
+    "ctaLabel": "Inscribirme hoy por $30 USD",
     "headline": "Aprende el Oficio de las Velas Artesanales y Crea una Línea de Productos Decorativos desde Casa",
     "subheadline": "Guía práctica paso a paso: domina ceras vegetales, puntos de fusión, aromatización y costeo comercial sin requerir maquinaria costosa.",
     "bullets": [
