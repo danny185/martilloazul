@@ -35,16 +35,23 @@ import '../../../styles/global.css';
             Todos tus productos disponibles para asignar a cualquier campaña. Solo gestiona <strong>HotLink</strong> y <strong>Píxel + CAPI</strong>.
           </p>
         </div>
-        <div class="flex gap-2">
-          <input id="searchInput" type="search" placeholder="Buscar producto o categoría..." class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:w-56" />
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex cursor-pointer items-center rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+            ⬆ Importar JSON diario
+            <input id="jsonFileInput" type="file" accept=".json" class="hidden" />
+          </label>
+          <input id="searchInput" type="search" placeholder="Buscar producto o categoría..." class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:w-52" />
           <select id="viewFilter" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium">
             <option value="all">Todos</option>
+            <option value="trending">Tendencia al alza (+Δ°)</option>
             <option value="ready">Listos (HotLink + Píxel)</option>
             <option value="hotlink">Con HotLink</option>
             <option value="missing">Sin HotLink</option>
           </select>
         </div>
       </div>
+
+      <p id="importStatus" class="hidden rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-blue-800"></p>
 
       <div id="needLogin" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
         Inicia sesión primero en <a href="/admin/" class="font-bold underline">Panel (/admin/)</a> para ver tu catálogo.
@@ -86,6 +93,7 @@ import '../../../styles/global.css';
           const items = allProducts.filter((p) => {
             const hasHl = Boolean(p.hotlink && p.hotlink.trim());
             const isReady = hasHl && Boolean(p.pixel_capi_configured);
+            if (f === 'trending' && !(Number(p.temp_delta || 0) > 0)) return false;
             if (f === 'ready' && !isReady) return false;
             if (f === 'hotlink' && !hasHl) return false;
             if (f === 'missing' && hasHl) return false;
@@ -104,13 +112,20 @@ import '../../../styles/global.css';
                 : hasHl
                   ? { text: 'Con HotLink (falta Píxel)', cls: 'bg-amber-100 text-amber-800' }
                   : { text: 'Catálogo', cls: 'bg-slate-100 text-slate-600' };
+              const delta = Number(p.temp_delta || 0);
+              const deltaHtml =
+                delta > 0
+                  ? `<span class="ml-1 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-bold text-green-700">+${delta}°</span>`
+                  : delta < 0
+                    ? `<span class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">${delta}°</span>`
+                    : '';
 
               return `
               <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                 <div>
                   <div class="mb-2 flex items-center justify-between gap-2">
                     <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${badge.cls}">${badge.text}</span>
-                    <span class="text-xs font-semibold text-slate-500">🔥 ${p.temperature || 0}° · ${p.category || 'Sin categoría'}</span>
+                    <span class="text-xs font-semibold text-slate-500">🔥 ${p.temperature || 0}°${deltaHtml} · ${p.category || 'Sin categoría'}</span>
                   </div>
                   <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
                   <p class="mt-1 text-xs text-slate-600">Precio: <strong>$${p.price_usd || 0}</strong> · Comisión: <strong class="text-green-700">$${p.commission_usd || 0} (${p.commission_pct || 0}%)</strong></p>
@@ -163,6 +178,61 @@ import '../../../styles/global.css';
           allProducts = res.data || [];
           render();
         }
+
+        const parseNum = (s) =>
+          parseFloat(String(s || '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, '')) || 0;
+
+        document.getElementById('jsonFileInput').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const statusEl = document.getElementById('importStatus');
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `Procesando ${file.name}...`;
+          try {
+            const raw = JSON.parse(await file.text());
+            const byUuid = new Map(allProducts.map((p) => [p.hotmart_uuid, p]));
+            let created = 0;
+            let updated = 0;
+
+            for (const i of raw) {
+              if (!i.id || !i.name) continue;
+              const price = parseNum(i.price);
+              const comm = parseNum(i.commission);
+              const pct = price ? Math.round((comm / price) * 100) : 0;
+              const newTemp = Number(i.temperature || 0);
+              const prev = byUuid.get(i.id);
+              const delta = prev ? newTemp - Number(prev.temperature || 0) : 0;
+              const payload = {
+                hotmart_uuid: i.id,
+                name: i.name,
+                category: (i.categories || []).join(', '),
+                temperature: newTemp,
+                temp_delta: delta,
+                price_usd: price,
+                commission_usd: comm,
+                commission_pct: pct,
+                market_url: i.marketUrl || prev?.market_url || '',
+                hotlink: (i.hotlink && i.hotlink.trim()) ? i.hotlink.trim() : (prev?.hotlink || ''),
+              };
+              if (prev) {
+                await api(`/items/hotmart_candidates/${prev.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+                updated++;
+              } else {
+                await api('/items/hotmart_candidates', {
+                  method: 'POST',
+                  body: JSON.stringify({ ...payload, pixel_capi_configured: false }),
+                });
+                created++;
+              }
+            }
+            statusEl.textContent = `✓ Importación diaria lista: ${created} nuevos, ${updated} actualizados (HotLinks y Píxeles conservados).`;
+            await load();
+          } catch (err) {
+            statusEl.textContent = `Error al importar: ${err.message}`;
+          } finally {
+            e.target.value = '';
+          }
+        });
 
         document.getElementById('searchInput').addEventListener('input', render);
         document.getElementById('viewFilter').addEventListener('change', render);

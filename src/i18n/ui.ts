@@ -3,7 +3,7 @@ export type Locale = 'es' | 'en';
 export const ui = {
   es: {
     brand: 'Martillo Azul',
-    slogan: 'Construye tu futuro',
+    slogan: 'Construye tu mundo',
     nav: {
       software: 'Software B2B',
       ai: 'IA y Automatización',
@@ -40,7 +40,7 @@ export const ui = {
   },
   en: {
     brand: 'Martillo Azul',
-    slogan: 'Build your future',
+    slogan: 'Build your world',
     nav: {
       software: 'B2B Software',
       ai: 'AI & Automation',
