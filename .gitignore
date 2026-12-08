@@ -23,4 +23,5 @@ Thumbs.db
 
 # local database backups & temporary dumps
 backups/
+src/assets/velas/MATERIAL DE DIVULGACIÓN*/
 hotmart-productos-*.json

@@ -1,9 +1,16 @@
 ---
+import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import LandingLayout from '../../../../layouts/LandingLayout.astro';
 import { getLandingTheme } from '../../../../lib/landingThemes';
 import campaignLandings from '../../../../data/campaign-landings.json';
 import overridesMap from '../../../../data/landing-overrides.json';
+import mockupCelCurso from '../../../../assets/velas/mockup-cel-curso.jpg';
+import mockupTablet from '../../../../assets/velas/mockup-tablet.jpg';
+import velaGeodaAzul from '../../../../assets/velas/vela-geoda-azul.png';
+import velaSuculentaVerde from '../../../../assets/velas/vela-suculenta-verde.png';
+import velaPostre from '../../../../assets/velas/vela-postre.png';
+import velaPeceraGel from '../../../../assets/velas/vela-pecera-gel.png';
 
 export async function getStaticPaths() {
   return campaignLandings.map((item) => ({
@@ -36,6 +43,17 @@ const bullets: string[] = ov.bullets || [
   'Garantía incondicional de devolución de 7 días gestionada por Hotmart.',
 ];
 const faq: Array<{ q: string; a: string }> = ov.faq || [];
+const isVelas = item.productSlug === 'velas-artesanales-para-emprender';
+const velasGallery = [
+  { img: velaPostre, alt: 'Vela artesanal estilo postre decorado en frasco' },
+  { img: velaSuculentaVerde, alt: 'Vela de capas verdes con suculenta hecha en cera' },
+  { img: velaGeodaAzul, alt: 'Vela artesanal efecto geoda azul con cristales' },
+  { img: velaPeceraGel, alt: 'Vela floral decorativa en pecera de cera en gel' },
+];
+const velasMockups = [
+  { img: mockupCelCurso, alt: 'Vista del curso de velas artesanales desde el celular' },
+  { img: mockupTablet, alt: 'Vista de los módulos del curso de velas en tablet' },
+];
 ---
 
 <LandingLayout
@@ -137,6 +155,66 @@ const faq: Array<{ q: string; a: string }> = ov.faq || [];
       </ul>
     </div>
   </section>
+
+  {
+    isVelas && (
+      <>
+        <!-- Mini-galería "Lo que aprenderás a crear" (WebP optimizado, CLS = 0, 0 KB JS) -->
+        <section class={`mt-6 rounded-2xl border p-6 shadow-xs sm:p-8 ${t.cardBg}`}>
+          <h2 class={`mb-1 text-lg font-extrabold ${t.headingText}`}>
+            Lo que aprenderás a crear paso a paso
+          </h2>
+          <p class="mb-4 text-sm text-slate-600">
+            Diseños reales incluidos dentro del temario del curso:
+          </p>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            {velasGallery.map((g) => (
+              <figure class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                <Image
+                  src={g.img}
+                  alt={g.alt}
+                  widths={[320, 480]}
+                  sizes="(max-width: 640px) 45vw, 280px"
+                  format="webp"
+                  quality={80}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-square w-full object-cover"
+                />
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <!-- Bloque "Por dentro del programa" -->
+        <section class={`mt-6 rounded-2xl border p-6 shadow-xs sm:p-8 ${t.cardBg}`}>
+          <h2 class={`mb-1 text-lg font-extrabold ${t.headingText}`}>
+            Por dentro del programa
+          </h2>
+          <p class="mb-4 text-sm text-slate-600">
+            Acceso inmediato desde tu celular, tablet o computadora a tu propio ritmo:
+          </p>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {velasMockups.map((m) => (
+              <figure class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                <Image
+                  src={m.img}
+                  alt={m.alt}
+                  widths={[360, 560]}
+                  sizes="(max-width: 640px) 92vw, 300px"
+                  format="webp"
+                  quality={80}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-auto w-full object-cover"
+                />
+              </figure>
+            ))}
+          </div>
+        </section>
+      </>
+    )
+  }
 
   <!-- Bloque de Garantía explícito -->
   <section class="mt-6 flex items-start gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-slate-900 sm:p-6">
