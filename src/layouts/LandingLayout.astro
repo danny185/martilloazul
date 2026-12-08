@@ -8,11 +8,16 @@ interface Props {
   title: string;
   description: string;
   pixelId?: string;
+  pinterestTagId?: string;
   theme?: string;
 }
 
-const { title, description, pixelId, theme } = Astro.props;
+const { title, description, pixelId, pinterestTagId, theme } = Astro.props;
 const activePixelId = pixelId || import.meta.env.PUBLIC_META_PIXEL_ID || '';
+const activePinterestTagId =
+  pinterestTagId || import.meta.env.PUBLIC_PINTEREST_TAG_ID || '2614020064896';
+const pinterestDomainVerify =
+  import.meta.env.PUBLIC_PINTEREST_DOMAIN_VERIFY || 'ee6d18205d5b243eb73248e4fee4a1d9';
 const t = getLandingTheme(theme);
 ---
 
@@ -23,6 +28,7 @@ const t = getLandingTheme(theme);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="only light" />
     <meta name="robots" content="noindex, nofollow" />
+    {pinterestDomainVerify && <meta name="p:domain_verify" content={pinterestDomainVerify} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -47,6 +53,29 @@ const t = getLandingTheme(theme);
           })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
           window.fbq('init', activePixelId);
           window.fbq('track', 'PageView');
+        </script>
+      )
+    }
+    {
+      activePinterestTagId && (
+        <script is:inline define:vars={{ activePinterestTagId }}>
+          !(function (e) {
+            if (!window.pintrk) {
+              window.pintrk = function () {
+                window.pintrk.queue.push(Array.prototype.slice.call(arguments));
+              };
+              var n = window.pintrk;
+              n.queue = [];
+              n.version = '3.0';
+              var t = document.createElement('script');
+              t.async = !0;
+              t.src = e;
+              var r = document.getElementsByTagName('script')[0];
+              r.parentNode.insertBefore(t, r);
+            }
+          })('https://s.pinimg.com/ct/core.js');
+          window.pintrk('load', activePinterestTagId);
+          window.pintrk('page');
         </script>
       )
     }
@@ -95,6 +124,9 @@ const t = getLandingTheme(theme);
           link.addEventListener('click', function () {
             if (typeof window.fbq === 'function') {
               window.fbq('track', 'InitiateCheckout');
+            }
+            if (typeof window.pintrk === 'function') {
+              window.pintrk('track', 'addtocart');
             }
           });
         });

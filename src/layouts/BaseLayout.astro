@@ -26,6 +26,8 @@ const switchHref = alternatePath ? alternatePath[otherLang] : `/${otherLang}/`;
 const siteUrl = Astro.site?.origin ?? 'https://martilloazul.com';
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
 const isEs = lang === 'es';
+const pinterestDomainVerify =
+  import.meta.env.PUBLIC_PINTEREST_DOMAIN_VERIFY || 'ee6d18205d5b243eb73248e4fee4a1d9';
 ---
 
 <!doctype html>
@@ -34,6 +36,7 @@ const isEs = lang === 'es';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    {pinterestDomainVerify && <meta name="p:domain_verify" content={pinterestDomainVerify} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | {t.brand}</title>
     <meta name="description" content={description} />
