@@ -51,7 +51,7 @@ const breadcrumbJsonLd = {
   <AffiliateDisclosure lang={lang} />
 
   <article class="mx-auto max-w-3xl">
-    <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-copy-muted">
+    <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-copy-muted">
       <a href={`/${lang}/`} class="hover:text-brand-ink">{isEs ? 'Inicio' : 'Home'}</a>
       <Icon name="lucide:chevron-right" class="h-3.5 w-3.5" aria-hidden="true" />
       <a href={`/${lang}/${currentSeg}/`} class="hover:text-brand-ink">{currentSiloTitle}</a>
@@ -59,15 +59,15 @@ const breadcrumbJsonLd = {
       <span class="truncate text-copy-primary">{guide.data.title}</span>
     </nav>
 
-    <header class="mb-8">
-      <p class="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
-        <span>{currentSiloTitle}</span>
-        <span aria-hidden="true">·</span>
+    <header class="mb-8 border-b border-line-subtle pb-8">
+      <p class="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
+        <span class="rounded-full bg-brand-light px-2.5 py-0.5">{currentSiloTitle}</span>
+        <span aria-hidden="true" class="text-copy-muted">·</span>
         <span class="font-semibold text-copy-muted">
           {isEs ? 'Actualizado' : 'Updated'} {guide.data.updatedAt}
         </span>
       </p>
-      <h1 class="mb-3 text-3xl font-extrabold leading-tight tracking-tight text-copy-primary sm:text-4xl">
+      <h1 class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-copy-primary sm:text-4xl">
         {guide.data.title}
       </h1>
       <p class="text-base leading-relaxed text-copy-secondary sm:text-lg">{guide.data.description}</p>
@@ -75,8 +75,8 @@ const breadcrumbJsonLd = {
 
     {
       guide.data.verdict && (
-        <section class="mb-8 rounded-2xl border border-line-subtle border-l-4 border-l-brand bg-card p-6 shadow-xs">
-          <div class="mb-2 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-ink">
+        <section class="stripe-elevated mb-10 rounded-2xl border-l-4 border-l-brand p-6 sm:p-7">
+          <div class="mb-2.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-ink">
             <Icon name="lucide:award" class="h-4 w-4" aria-hidden="true" />
             <h2>{isEs ? 'Veredicto rápido' : 'Quick Verdict'}</h2>
           </div>
@@ -92,7 +92,7 @@ const breadcrumbJsonLd = {
       )
     }
 
-    <div class="guide-prose prose prose-slate max-w-none dark:prose-invert prose-headings:font-extrabold prose-headings:tracking-tight prose-a:text-brand-ink prose-a:no-underline hover:prose-a:underline prose-strong:text-copy-primary">
+    <div class="guide-prose prose prose-slate max-w-none prose-headings:font-extrabold prose-headings:tracking-tight prose-headings:text-copy-primary prose-a:text-brand-ink prose-a:no-underline hover:prose-a:underline prose-strong:text-copy-primary">
       <Content />
     </div>
   </article>

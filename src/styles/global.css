@@ -3,135 +3,64 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    /* Modo claro forzado estilo Stripe clásico para consistencia visual exacta */
+    color-scheme: only light;
 
-    /* Superficies y Fondos (fallback explícito para navegadores sin light-dark()) */
-    --surface-canvas-light: #f8fafc;
-    --surface-canvas-dark: #090d16;
-    --surface-card-light: #ffffff;
-    --surface-card-dark: #111827;
-    --surface-elevated-light: #f1f5f9;
-    --surface-elevated-dark: #1f2937;
+    /* Superficies y Fondos (Stripe: blanco puro + slate #f6f9fc + ink #0a2540) */
+    --color-surface-canvas: #ffffff;
+    --color-surface-band: #f6f9fc;
+    --color-surface-card: #ffffff;
+    --color-surface-elevated: #f1f5f9;
+    --color-surface-navy: #0a2540;
 
-    --text-primary-light: #0f172a;
-    --text-primary-dark: #f8fafc;
-    --text-secondary-light: #475569;
-    --text-secondary-dark: #cbd5e1;
-    --text-muted-light: #64748b;
-    --text-muted-dark: #94a3b8;
+    --color-text-primary: #0a2540;
+    --color-text-secondary: #425466;
+    --color-text-muted: #697386;
 
-    --border-subtle-light: #e2e8f0;
-    --border-subtle-dark: #1e293b;
-    --border-strong-light: #cbd5e1;
-    --border-strong-dark: #334155;
+    --color-border-subtle: #e3e8ee;
+    --color-border-strong: #cbd5e1;
 
-    --brand-ink-light: #1d4ed8;
-    --brand-ink-dark: #60a5fa;
-    --brand-surface-light: #eff6ff;
-    --brand-surface-dark: #172554;
-
-    --cta-surface-light: #ecfdf5;
-    --cta-surface-dark: #064e3b;
-
-    --badge-bg-light: #fef3c7;
-    --badge-bg-dark: #451a03;
-    --badge-text-light: #92400e;
-    --badge-text-dark: #fde68a;
-
-    /* Default: light */
-    --color-surface-canvas: var(--surface-canvas-light);
-    --color-surface-card: var(--surface-card-light);
-    --color-surface-elevated: var(--surface-elevated-light);
-    --color-text-primary: var(--text-primary-light);
-    --color-text-secondary: var(--text-secondary-light);
-    --color-text-muted: var(--text-muted-light);
-    --color-border-subtle: var(--border-subtle-light);
-    --color-border-strong: var(--border-strong-light);
-    --color-brand-ink: var(--brand-ink-light);
-    --color-brand-surface: var(--brand-surface-light);
-    --color-cta-surface: var(--cta-surface-light);
-    --color-semantic-badge-bg: var(--badge-bg-light);
-    --color-semantic-badge-text: var(--badge-text-light);
-
-    /* Marca (botones sólidos y focos) */
+    /* Marca (conserva paleta azul Martillo Azul) */
     --color-brand-primary: #1d4ed8;
     --color-brand-accent: #2563eb;
     --color-brand-hover: #1e40af;
+    --color-brand-ink: #1d4ed8;
+    --color-brand-surface: #eff6ff;
 
-    /* Acentos de Conversión y CTA */
+    /* Acentos de Conversión y CTA (esmeralda Martillo Azul) */
     --color-cta-primary: #059669;
     --color-cta-hover: #047857;
     --color-cta-text: #ffffff;
+    --color-cta-surface: #ecfdf5;
 
     /* Semántica */
     --color-semantic-success: #16a34a;
     --color-semantic-warning: #d97706;
     --color-semantic-danger: #dc2626;
-
-    @media (prefers-color-scheme: dark) {
-      --color-surface-canvas: var(--surface-canvas-dark);
-      --color-surface-card: var(--surface-card-dark);
-      --color-surface-elevated: var(--surface-elevated-dark);
-      --color-text-primary: var(--text-primary-dark);
-      --color-text-secondary: var(--text-secondary-dark);
-      --color-text-muted: var(--text-muted-dark);
-      --color-border-subtle: var(--border-subtle-dark);
-      --color-border-strong: var(--border-strong-dark);
-      --color-brand-ink: var(--brand-ink-dark);
-      --color-brand-surface: var(--brand-surface-dark);
-      --color-cta-surface: var(--cta-surface-dark);
-      --color-semantic-badge-bg: var(--badge-bg-dark);
-      --color-semantic-badge-text: var(--badge-text-dark);
-    }
-
-    @supports (color: light-dark(white, black)) {
-      --color-surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
-      --color-surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
-      --color-surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
-      --color-text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
-      --color-text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
-      --color-text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
-      --color-border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
-      --color-border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
-      --color-brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
-      --color-brand-surface: light-dark(var(--brand-surface-light), var(--brand-surface-dark));
-      --color-cta-surface: light-dark(var(--cta-surface-light), var(--cta-surface-dark));
-      --color-semantic-badge-bg: light-dark(var(--badge-bg-light), var(--badge-bg-dark));
-      --color-semantic-badge-text: light-dark(var(--badge-text-light), var(--badge-text-dark));
-    }
+    --color-semantic-badge-bg: #fef3c7;
+    --color-semantic-badge-text: #92400e;
 
     accent-color: var(--color-brand-ink);
   }
 
-  /* Blindaje exclusivo para Landings de Crashing: siempre superficie clara AAA */
+  /* Blindaje explícito para Landings de Crashing */
   :root[data-theme="crashing"],
   [data-theme="crashing"] {
     color-scheme: only light;
-    --color-surface-canvas: #f8fafc;
-    --color-surface-card: #ffffff;
-    --color-surface-elevated: #f1f5f9;
-    --color-text-primary: #0f172a;
-    --color-text-secondary: #475569;
-    --color-text-muted: #64748b;
-    --color-border-subtle: #e2e8f0;
-    --color-border-strong: #cbd5e1;
-    --color-brand-ink: #1d4ed8;
-    --color-brand-surface: #eff6ff;
-    --color-cta-surface: #ecfdf5;
-    --color-semantic-badge-bg: #fef3c7;
-    --color-semantic-badge-text: #92400e;
     color: var(--color-text-primary);
-    background-color: var(--color-surface-canvas);
+    background-color: var(--color-surface-band);
   }
 
   body {
     font-family: var(--font-body);
     background-color: var(--color-surface-canvas);
     color: var(--color-text-primary);
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
+    letter-spacing: -0.025em;
   }
 }
 
@@ -141,8 +70,10 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-canvas: var(--color-surface-canvas);
+  --color-band: var(--color-surface-band);
   --color-card: var(--color-surface-card);
   --color-elevated: var(--color-surface-elevated);
+  --color-navy: var(--color-surface-navy);
 
   --color-copy-primary: var(--color-text-primary);
   --color-copy-secondary: var(--color-text-secondary);
@@ -163,6 +94,57 @@
 
   --color-badge-bg: var(--color-semantic-badge-bg);
   --color-badge-text: var(--color-semantic-badge-text);
+}
+
+/* Utilidades estructurales estilo Stripe (0 KB JS) */
+.stripe-hero-bg {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(60% 55% at 85% 0%, rgba(37, 99, 235, 0.11) 0%, rgba(37, 99, 235, 0) 70%),
+    radial-gradient(45% 45% at 15% 10%, rgba(5, 150, 105, 0.08) 0%, rgba(5, 150, 105, 0) 65%),
+    linear-gradient(to right, rgba(227, 232, 238, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(227, 232, 238, 0.45) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.stripe-landing-bg {
+  background-color: #f6f9fc;
+  background-image:
+    radial-gradient(70% 40% at 50% 0%, rgba(37, 99, 235, 0.09) 0%, rgba(37, 99, 235, 0) 70%),
+    linear-gradient(to right, rgba(227, 232, 238, 0.5) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px;
+}
+
+.stripe-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border-subtle);
+  box-shadow:
+    0 2px 5px -1px rgba(50, 50, 93, 0.06),
+    0 1px 3px -1px rgba(0, 0, 0, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.stripe-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  box-shadow:
+    0 13px 27px -5px rgba(50, 50, 93, 0.11),
+    0 8px 16px -8px rgba(0, 0, 0, 0.08);
+}
+
+.stripe-elevated {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border-subtle);
+  box-shadow:
+    0 15px 35px -5px rgba(50, 50, 93, 0.12),
+    0 5px 15px -3px rgba(0, 0, 0, 0.06);
+}
+
+.stripe-navy-band {
+  background-color: #0a2540;
+  background-image:
+    radial-gradient(50% 80% at 100% 0%, rgba(37, 99, 235, 0.28) 0%, rgba(10, 37, 64, 0) 70%),
+    radial-gradient(45% 70% at 0% 100%, rgba(5, 150, 105, 0.18) 0%, rgba(10, 37, 64, 0) 70%);
 }
 
 /* Cross-Document View Transitions (MPA estático 0 KB JS) */
@@ -232,19 +214,21 @@ details.accordion-item:not([open])::details-content {
   border-collapse: collapse;
   border: 1px solid var(--color-border-subtle);
   border-radius: 0.75rem;
+  background-color: #ffffff;
+  box-shadow: 0 2px 5px -1px rgba(50, 50, 93, 0.05);
 }
 
 .guide-prose thead th {
-  background-color: var(--color-surface-elevated);
+  background-color: var(--color-surface-band);
   color: var(--color-text-primary);
   font-weight: 700;
   white-space: nowrap;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--color-border-strong);
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .guide-prose tbody td {
-  padding: 0.75rem 1rem;
+  padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary);
 }

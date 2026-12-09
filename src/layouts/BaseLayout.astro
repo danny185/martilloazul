@@ -12,13 +12,21 @@ interface Props {
   description: string;
   lang: Locale;
   showReadingProgress?: boolean;
+  fullBleed?: boolean;
   alternatePath?: {
     es: string;
     en: string;
   };
 }
 
-const { title, description, lang, showReadingProgress = false, alternatePath } = Astro.props;
+const {
+  title,
+  description,
+  lang,
+  showReadingProgress = false,
+  fullBleed = false,
+  alternatePath,
+} = Astro.props;
 const t = ui[lang];
 const theme = getLandingTheme(ACTIVE_SITE_THEME);
 const otherLang: Locale = lang === 'es' ? 'en' : 'es';
@@ -35,7 +43,7 @@ const pinterestDomainVerify =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="only light" />
     {pinterestDomainVerify && <meta name="p:domain_verify" content={pinterestDomainVerify} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | {t.brand}</title>
@@ -62,22 +70,43 @@ const pinterestDomainVerify =
       )
     }
 
-    <header class="sticky top-0 z-30 border-b border-line-subtle bg-card">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:py-3.5">
-        <a href={`/${lang}/`} class="inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus">
+    <header class="sticky top-0 z-30 border-b border-line-subtle/80 bg-white/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5">
+        <a
+          href={`/${lang}/`}
+          class="inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus"
+        >
           <BrandLogo brand={t.brand} />
         </a>
 
         <!-- Desktop navigation -->
-        <nav aria-label={isEs ? 'Navegación principal' : 'Main navigation'} class="hidden items-center gap-6 text-sm font-semibold text-copy-secondary md:flex">
-          <a href={t.silos[0].href} class="transition-colors hover:text-brand-ink">{t.nav.software}</a>
-          <a href={t.silos[1].href} class="transition-colors hover:text-brand-ink">{t.nav.ai}</a>
-          <a href={t.silos[2].href} class="transition-colors hover:text-brand-ink">{t.nav.courses}</a>
+        <nav
+          aria-label={isEs ? 'Navegación principal' : 'Main navigation'}
+          class="hidden items-center gap-1 text-sm font-semibold text-copy-secondary md:flex"
+        >
+          <a
+            href={t.silos[0].href}
+            class="rounded-full px-3.5 py-2 transition-colors hover:bg-band hover:text-copy-primary"
+          >
+            {t.nav.software}
+          </a>
+          <a
+            href={t.silos[1].href}
+            class="rounded-full px-3.5 py-2 transition-colors hover:bg-band hover:text-copy-primary"
+          >
+            {t.nav.ai}
+          </a>
+          <a
+            href={t.silos[2].href}
+            class="rounded-full px-3.5 py-2 transition-colors hover:bg-band hover:text-copy-primary"
+          >
+            {t.nav.courses}
+          </a>
           <a
             href={switchHref}
-            class="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-bold uppercase text-copy-primary transition-colors hover:border-brand-ink hover:text-brand-ink"
+            class="ml-3 inline-flex items-center gap-1.5 rounded-full border border-line-subtle bg-band px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-copy-primary transition-colors hover:border-brand-ink hover:text-brand-ink"
           >
-            <Icon name="lucide:globe" class="h-3.5 w-3.5" aria-hidden="true" />
+            <Icon name="lucide:globe" class="h-3.5 w-3.5 text-brand-ink" aria-hidden="true" />
             {otherLang}
           </a>
         </nav>
@@ -86,39 +115,39 @@ const pinterestDomainVerify =
         <div class="flex items-center gap-2 md:hidden">
           <a
             href={switchHref}
-            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-line-strong bg-elevated px-2.5 text-xs font-bold uppercase text-copy-primary"
+            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-line-subtle bg-band px-3 text-xs font-bold uppercase text-copy-primary"
           >
             {otherLang}
           </a>
           <details class="group relative">
             <summary
               aria-label={isEs ? 'Abrir menú' : 'Open menu'}
-              class="inline-flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-line-strong bg-elevated px-2.5 text-copy-primary [&::-webkit-details-marker]:hidden"
+              class="inline-flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center rounded-full border border-line-subtle bg-band px-2.5 text-copy-primary [&::-webkit-details-marker]:hidden"
             >
               <Icon name="lucide:menu" class="h-5 w-5 group-open:hidden" aria-hidden="true" />
               <Icon name="lucide:x" class="hidden h-5 w-5 group-open:block" aria-hidden="true" />
             </summary>
             <nav
               aria-label={isEs ? 'Navegación móvil' : 'Mobile navigation'}
-              class="absolute right-0 mt-2 w-64 rounded-xl border border-line-subtle bg-card p-2 shadow-lg"
+              class="stripe-elevated absolute right-0 mt-2.5 w-64 rounded-2xl p-2"
             >
               <a
                 href={t.silos[0].href}
-                class="flex items-center gap-2.5 rounded-lg px-3 py-3 text-sm font-semibold text-copy-primary hover:bg-elevated"
+                class="flex items-center gap-2.5 rounded-xl px-3.5 py-3 text-sm font-semibold text-copy-primary hover:bg-band"
               >
                 <Icon name="lucide:server" class="h-4 w-4 text-brand-ink" aria-hidden="true" />
                 {t.nav.software}
               </a>
               <a
                 href={t.silos[1].href}
-                class="flex items-center gap-2.5 rounded-lg px-3 py-3 text-sm font-semibold text-copy-primary hover:bg-elevated"
+                class="flex items-center gap-2.5 rounded-xl px-3.5 py-3 text-sm font-semibold text-copy-primary hover:bg-band"
               >
                 <Icon name="lucide:bot" class="h-4 w-4 text-brand-ink" aria-hidden="true" />
                 {t.nav.ai}
               </a>
               <a
                 href={t.silos[2].href}
-                class="flex items-center gap-2.5 rounded-lg px-3 py-3 text-sm font-semibold text-copy-primary hover:bg-elevated"
+                class="flex items-center gap-2.5 rounded-xl px-3.5 py-3 text-sm font-semibold text-copy-primary hover:bg-band"
               >
                 <Icon name="lucide:graduation-cap" class="h-4 w-4 text-brand-ink" aria-hidden="true" />
                 {t.nav.courses}
@@ -129,12 +158,20 @@ const pinterestDomainVerify =
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
-      <slot />
-    </main>
+    {
+      fullBleed ? (
+        <main class="w-full flex-1">
+          <slot />
+        </main>
+      ) : (
+        <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+          <slot />
+        </main>
+      )
+    }
 
-    <footer class="mt-12 border-t border-line-subtle bg-card text-sm text-copy-secondary">
-      <div class="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer class="border-t border-line-subtle bg-band text-sm text-copy-secondary">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div class="space-y-3">
           <BrandLogo brand={t.brand} size="sm" />
           <p class="text-xs leading-relaxed text-copy-muted">
@@ -146,10 +183,10 @@ const pinterestDomainVerify =
           <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-copy-primary">
             {isEs ? 'Categorías' : 'Categories'}
           </h3>
-          <ul class="space-y-2 text-xs">
-            <li><a href={t.silos[0].href} class="hover:text-brand-ink">{t.nav.software}</a></li>
-            <li><a href={t.silos[1].href} class="hover:text-brand-ink">{t.nav.ai}</a></li>
-            <li><a href={t.silos[2].href} class="hover:text-brand-ink">{t.nav.courses}</a></li>
+          <ul class="space-y-2.5 text-xs">
+            <li><a href={t.silos[0].href} class="transition-colors hover:text-brand-ink">{t.nav.software}</a></li>
+            <li><a href={t.silos[1].href} class="transition-colors hover:text-brand-ink">{t.nav.ai}</a></li>
+            <li><a href={t.silos[2].href} class="transition-colors hover:text-brand-ink">{t.nav.courses}</a></li>
           </ul>
         </div>
 
@@ -157,11 +194,11 @@ const pinterestDomainVerify =
           <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-copy-primary">
             {isEs ? 'Políticas y Confianza' : 'Legal & Trust'}
           </h3>
-          <ul class="space-y-2 text-xs">
-            <li><a href={isEs ? '/es/aviso-afiliados/' : '/en/affiliate-disclosure/'} class="hover:text-brand-ink">{t.nav.disclosure}</a></li>
-            <li><a href={isEs ? '/es/privacidad/' : '/en/privacy/'} class="hover:text-brand-ink">{t.nav.privacy}</a></li>
-            {isEs && <li><a href="/es/terminos/" class="hover:text-brand-ink">Términos de servicio</a></li>}
-            <li><a href={isEs ? '/es/contacto/' : '/en/contact/'} class="hover:text-brand-ink">{isEs ? 'Contacto' : 'Contact'}</a></li>
+          <ul class="space-y-2.5 text-xs">
+            <li><a href={isEs ? '/es/aviso-afiliados/' : '/en/affiliate-disclosure/'} class="transition-colors hover:text-brand-ink">{t.nav.disclosure}</a></li>
+            <li><a href={isEs ? '/es/privacidad/' : '/en/privacy/'} class="transition-colors hover:text-brand-ink">{t.nav.privacy}</a></li>
+            {isEs && <li><a href="/es/terminos/" class="transition-colors hover:text-brand-ink">Términos de servicio</a></li>}
+            <li><a href={isEs ? '/es/contacto/' : '/en/contact/'} class="transition-colors hover:text-brand-ink">{isEs ? 'Contacto' : 'Contact'}</a></li>
           </ul>
         </div>
 
@@ -177,7 +214,7 @@ const pinterestDomainVerify =
         </div>
       </div>
 
-      <div class="border-t border-line-subtle px-4 py-4 text-center text-xs text-copy-muted">
+      <div class="border-t border-line-subtle/80 px-4 py-5 text-center text-xs text-copy-muted">
         &copy; {new Date().getFullYear()} {t.brand} — {t.slogan}. {t.footerRights}
       </div>
     </footer>

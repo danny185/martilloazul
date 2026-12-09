@@ -28,37 +28,37 @@ const guides = await getCollection('guides', ({ data }) => data.lang === lang &&
 >
   <AffiliateDisclosure lang={lang} />
 
-  <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-1.5 text-xs font-medium text-copy-muted">
+  <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-1.5 text-xs font-medium text-copy-muted">
     <a href={`/${lang}/`} class="hover:text-brand-ink">{isEs ? 'Inicio' : 'Home'}</a>
     <Icon name="lucide:chevron-right" class="h-3.5 w-3.5" aria-hidden="true" />
     <span class="text-copy-primary">{meta.title}</span>
   </nav>
 
-  <header class="mb-8 rounded-2xl border border-line-subtle bg-card p-6 sm:p-8">
-    <p class="mb-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
+  <header class="stripe-hero-bg mb-10 rounded-2xl border border-line-subtle p-7 sm:p-10">
+    <span class="mb-3 inline-flex rounded-full border border-blue-200 bg-brand-light px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-ink">
       {guides.length} {isEs ? 'comparativas publicadas' : 'published comparisons'}
-    </p>
-    <h1 class="mb-2 text-3xl font-extrabold tracking-tight text-copy-primary sm:text-4xl">{meta.title}</h1>
-    <p class="max-w-2xl text-base text-copy-secondary">{meta.description}</p>
+    </span>
+    <h1 class="mb-3 text-3xl font-extrabold tracking-tight text-copy-primary sm:text-4xl">{meta.title}</h1>
+    <p class="max-w-2xl text-base leading-relaxed text-copy-secondary">{meta.description}</p>
   </header>
 
   {
     guides.length === 0 ? (
-      <p class="rounded-xl border border-line-subtle bg-card p-6 text-sm text-copy-secondary">
+      <p class="stripe-card rounded-2xl p-6 text-sm text-copy-secondary">
         {isEs
           ? 'Próximamente publicaremos las primeras comparativas de esta categoría.'
           : 'We will publish the first comparisons for this category soon.'}
       </p>
     ) : (
-      <div class="grid gap-5 md:grid-cols-2">
+      <div class="grid gap-6 md:grid-cols-2">
         {guides.map((guide) => (
-          <article class="flex flex-col justify-between rounded-2xl border border-line-subtle bg-card p-6 shadow-xs transition hover:border-brand-ink">
+          <article class="stripe-card stripe-card-interactive flex flex-col justify-between rounded-2xl p-6 sm:p-7">
             <div>
-              <p class="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-copy-muted">
-                <Icon name="lucide:calendar" class="h-3.5 w-3.5" aria-hidden="true" />
+              <p class="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-copy-muted">
+                <Icon name="lucide:calendar" class="h-3.5 w-3.5 text-brand-ink" aria-hidden="true" />
                 <span>{isEs ? 'Actualizado:' : 'Updated:'} {guide.data.updatedAt}</span>
               </p>
-              <h2 class="mb-2 text-xl font-extrabold leading-snug text-copy-primary">
+              <h2 class="mb-2.5 text-xl font-extrabold leading-snug text-copy-primary">
                 <a href={`/${lang}/${meta.segment}/${guide.data.urlSlug}/`} class="hover:text-brand-ink">
                   {guide.data.title}
                 </a>
@@ -67,7 +67,7 @@ const guides = await getCollection('guides', ({ data }) => data.lang === lang &&
             </div>
             <a
               href={`/${lang}/${meta.segment}/${guide.data.urlSlug}/`}
-              class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink hover:underline"
+              class="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink hover:underline"
             >
               <span>{isEs ? 'Leer comparativa' : 'Read comparison'}</span>
               <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
