@@ -8,9 +8,10 @@ export const siloMeta: Record<
 > = {
   software: {
     es: {
-      segment: 'software',
-      title: 'Software B2B y SaaS',
-      description: 'Comparativas y guías de herramientas SaaS, hosting, seguridad y productividad.',
+      segment: 'desarrollo-profesional',
+      title: 'Desarrollo Profesional',
+      description:
+        'Analizamos software de productividad, finanzas prácticas y formación profesional verificada para tu crecimiento laboral en LATAM.',
     },
     en: {
       segment: 'software',
@@ -20,9 +21,10 @@ export const siloMeta: Record<
   },
   ai: {
     es: {
-      segment: 'ia-automatizacion',
-      title: 'IA y Automatización',
-      description: 'Plataformas de inteligencia artificial y automatización evaluadas por ROI.',
+      segment: 'habilidades-digitales-ia',
+      title: 'Habilidades Digitales e IA',
+      description:
+        'Comparativas de herramientas de IA, automatización práctica y cursos verificados para trabajar mejor y crear proyectos digitales.',
     },
     en: {
       segment: 'ai-automation',
@@ -32,9 +34,10 @@ export const siloMeta: Record<
   },
   courses: {
     es: {
-      segment: 'cursos',
-      title: 'Formación Tech y Negocios',
-      description: 'Cursos, certificaciones y plataformas educativas seleccionadas por retorno.',
+      segment: 'oficios-emprendimiento',
+      title: 'Oficios y Emprendimiento',
+      description:
+        'Aprende oficios desde casa como velas artesanales y manualidades. Revisamos cursos verificados paso a paso para Latinoamérica.',
     },
     en: {
       segment: 'courses',

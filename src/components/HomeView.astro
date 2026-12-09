@@ -78,7 +78,7 @@ const trustPillars = isEs
           <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-brand-light px-3.5 py-1 text-xs font-bold tracking-wide text-brand-ink">
             <Icon name="lucide:sparkles" class="h-3.5 w-3.5" aria-hidden="true" />
             <span>
-              {isEs ? `Auditoría independiente · ${allGuides.length} guías activas` : `Independent reviews · ${allGuides.length} active guides`}
+              {isEs ? 'Cursos, oficios y herramientas verificadas' : `Independent reviews · ${allGuides.length} active guides`}
             </span>
           </div>
 
@@ -92,17 +92,17 @@ const trustPillars = isEs
 
           <div class="flex flex-wrap items-center gap-3">
             <a
-              href={t.silos[1].href}
+              href="#areas-formacion"
               class="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover"
             >
-              <span>{isEs ? 'Explorar Guías de IA' : 'Explore AI Guides'}</span>
+              <span>{t.hero.ctaPrimary}</span>
               <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
             </a>
             <a
-              href={t.silos[0].href}
+              href="#como-evaluamos"
               class="inline-flex min-h-12 items-center gap-2 rounded-full border border-line-strong bg-white px-6 py-3 text-sm font-bold text-copy-primary transition hover:border-brand-ink hover:text-brand-ink"
             >
-              <span>{isEs ? 'Ver Software y Cloud' : 'Browse Software & Cloud'}</span>
+              <span>{isEs ? 'Cómo evaluamos cursos y software' : 'How we evaluate'}</span>
             </a>
           </div>
         </div>
@@ -181,7 +181,7 @@ const trustPillars = isEs
   </section>
 
   <!-- Banda 2: Bento de Categorías sobre fondo #f6f9fc -->
-  <section class="border-b border-line-subtle bg-band py-16 sm:py-20">
+  <section id="areas-formacion" class="border-b border-line-subtle bg-band py-16 sm:py-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="mb-10 max-w-2xl">
         <p class="mb-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
@@ -315,7 +315,7 @@ const trustPillars = isEs
   }
 
   <!-- Banda 4: Autoridad y Metodología estilo Stripe Navy (#0a2540) -->
-  <section class="stripe-navy-band py-16 text-white sm:py-20">
+  <section id="como-evaluamos" class="stripe-navy-band py-16 text-white sm:py-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="mb-10 max-w-2xl">
         <p class="mb-2 text-xs font-bold uppercase tracking-wider text-blue-300">

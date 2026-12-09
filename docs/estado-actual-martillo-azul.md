@@ -5,6 +5,20 @@
 
 ---
 
+## 0. Pivote Estratégico Aprobado (Marca y Portal)
+
+- **Identidad y Slogan:** **Martillo Azul — «Construye tu mundo»**.
+- **Nuevo Enfoque:** Pivote hacia **Crecimiento Personal y Profesional** con foco práctico en **cursos verificados, oficios rentables y habilidades digitales**.
+- **Modelo de Monetización Híbrido (conservado):** Se mantienen activas las recomendaciones de **herramientas/SaaS de alto payout (`\$50–\$150 USD` CPA o recurrente)** orientadas a crecimiento profesional y productividad (dentro de *Habilidades Digitales e IA* y *Desarrollo Profesional*), combinadas con **cursos y oficios de Hotmart** (`\$15–\$25 USD` comisión neta).
+- **Mercado e Idioma:** **100% Español / LATAM**. Se archiva `/en/` (redirección `301` hacia `/es/`) para reducir el mantenimiento a la mitad.
+- **Nueva Estructura de 3 Silos (`/es/`):**
+  1. **Oficios y Emprendimiento** (`/es/oficios-emprendimiento/`) — velas artesanales, manualidades y negocios desde casa.
+  2. **Habilidades Digitales e IA** (`/es/habilidades-digitales-ia/`) — productividad, Claude Code y automatización práctica.
+  3. **Desarrollo Profesional** (`/es/desarrollo-profesional/`) — carrera, finanzas prácticas y herramientas para trabajar mejor.
+- **Regla de Ejecución:** El pivote del portal se ejecuta en paralelo antes del 26 de diciembre **sin tocar** la landing de Velas (`/es/l/...`), su tracking ni los 6 Pines Variante A ya listos para Q5.
+
+---
+
 ## 1. Infraestructura y Tracking en Producción (100% Verificado)
 
 - **Landing en vivo:** `https://martilloazul.com/es/l/campana-crashing-martillo-azul-q1/velas-artesanales-para-emprender/`
@@ -49,7 +63,7 @@
 
 ## 4. Creativos y Siguiente Paso
 
-- **Creativo elegido:** Nos quedamos únicamente con **«1. Infografía Tip Técnico (Alto guardado en Pinterest)»** (*3 Errores que Agrietan tus Velas*, Variante B en 2D plano, formato vertical 2:3).
+- **Creativo elegido:** Nos quedamos únicamente con **«1. Infografía Tip Técnico (Alto guardado en Pinterest)»** (*3 Errores que Agrietan tus Velas*, **Variante A** editorial plana 2D crema/verde salvia, formato vertical 2:3 — `velas_errores_infografia_1796722180049.jpg`, Drive ID `1cKmAovXPIJ8QWTjwbDjSmfNhUaIOjWAC`).
 - **Decisión de calendario (Red Team):** Ángulo Navidad **descartado** (el temario solo tiene 1 lección navideña y diciembre infla CPMs). El lanzamiento pago (`\$7.50/día`, `\$75 USD`) se **reserva para Q5 (26 dic – 5 ene)**.
 - **Acción gratuita mientras llega Q5 (9–25 dic, auditada Red Team):**
   - **Pinterest orgánico (6 Pines faceless 2D evergreen):** 9 dic (3 errores que agrietan velas), 12 dic (punto de fusión cera de soja), 15 dic (moldes de silicona), 18 dic (porcentaje de esencia), 21 dic (tipos de ceras), 24 dic (checklist pre-vertido). URL destino con UTMs orgánicos (`?utm_source=pinterest&utm_campaign=organico_pre_q5&utm_content=pin1..pin6`).

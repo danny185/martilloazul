@@ -5,35 +5,38 @@ export const ui = {
     brand: 'Martillo Azul',
     slogan: 'Construye tu mundo',
     nav: {
-      software: 'Software B2B',
-      ai: 'IA y Automatización',
-      courses: 'Cursos',
+      software: 'Desarrollo Profesional',
+      ai: 'Habilidades Digitales e IA',
+      courses: 'Oficios y Emprendimiento',
       disclosure: 'Aviso de Afiliados',
       privacy: 'Privacidad',
     },
     disclosureText:
       'Transparencia: Algunos enlaces en Martillo Azul son enlaces de afiliado. Si compras a través de ellos, podemos recibir una comisión sin costo adicional para ti.',
     hero: {
-      title: 'Herramientas y formación verificadas para construir tu futuro digital',
+      title: 'Construye tu mundo con oficios reales, habilidades digitales y software práctico.',
       subtitle:
-        'Comparativas directas, precios reales y guías prácticas de software SaaS, inteligencia artificial y cursos de alto impacto.',
-      ctaPrimary: 'Explorar comparativas',
+        'Comparamos herramientas de productividad y analizamos cursos y oficios verificados para que elijas formación y software con criterio, sin promesas vacías.',
+      ctaPrimary: 'Explorar áreas de formación',
     },
     silos: [
       {
-        title: 'Software B2B y SaaS',
-        description: 'Hosting, seguridad, CRM y productividad analizados por costo real y retorno.',
-        href: '/es/software/',
+        title: 'Desarrollo Profesional',
+        description:
+          'Software de productividad, finanzas prácticas y criterios de carrera para organizar tu trabajo y decidir mejor.',
+        href: '/es/desarrollo-profesional/',
       },
       {
-        title: 'IA y Automatización',
-        description: 'Plataformas de IA y flujos no-code para multiplicar tu productividad.',
-        href: '/es/ia-automatizacion/',
+        title: 'Habilidades Digitales e IA',
+        description:
+          'Comparativas de herramientas de IA, automatización práctica y cursos para ejecutar proyectos digitales sin rodeos.',
+        href: '/es/habilidades-digitales-ia/',
       },
       {
-        title: 'Formación Tech y Negocios',
-        description: 'Cursos, certificaciones y bootcamps seleccionados por empleabilidad y ROI.',
-        href: '/es/cursos/',
+        title: 'Oficios y Emprendimiento',
+        description:
+          'Guías prácticas de oficios desde casa, velas artesanales y manualidades con cursos verificados y costos claros.',
+        href: '/es/oficios-emprendimiento/',
       },
     ],
     footerRights: 'Todos los derechos reservados.',
