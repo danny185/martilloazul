@@ -16,6 +16,12 @@
   2. **Habilidades Digitales e IA** (`/es/habilidades-digitales-ia/`) — productividad, Claude Code y automatización práctica.
   3. **Desarrollo Profesional** (`/es/desarrollo-profesional/`) — carrera, finanzas prácticas y herramientas para trabajar mejor.
 - **Regla de Ejecución:** El pivote del portal se ejecuta en paralelo antes del 26 de diciembre **sin tocar** la landing de Velas (`/es/l/...`), su tracking ni los 6 Pines Variante A ya listos para Q5.
+- **Redes Sociales Oficiales (estandarizadas):**
+  - Pinterest: `martillo_azul_social`
+  - LinkedIn: `martillo-azul-social`
+  - Facebook: `martillo.azul.social`
+  - Instagram: `martillo.azul.social`
+  - YouTube: `martillo.azul.social` (estacionado hasta post-Q5)
 
 ---
 
