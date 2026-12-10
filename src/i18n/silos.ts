@@ -34,10 +34,10 @@ export const siloMeta: Record<
   },
   courses: {
     es: {
-      segment: 'oficios-emprendimiento',
-      title: 'Oficios y Emprendimiento',
+      segment: 'emprendimiento-creativo',
+      title: 'Emprendimiento Creativo',
       description:
-        'Aprende oficios desde casa como velas artesanales y manualidades. Revisamos cursos verificados paso a paso para Latinoamérica.',
+        'Aprende proyectos creativos desde casa como velas artesanales y manualidades. Revisamos cursos verificados paso a paso para LATAM.',
     },
     en: {
       segment: 'courses',
