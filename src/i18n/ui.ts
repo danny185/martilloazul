@@ -7,16 +7,16 @@ export const ui = {
     nav: {
       software: 'Desarrollo Profesional',
       ai: 'Habilidades Digitales e IA',
-      courses: 'Emprendimiento Creativo',
+      courses: 'Proyectos y Emprendimiento',
       disclosure: 'Aviso de Afiliados',
       privacy: 'Privacidad',
     },
     disclosureText:
       'Transparencia: Algunos enlaces en Martillo Azul son enlaces de afiliado. Si compras a través de ellos, podemos recibir una comisión sin costo adicional para ti.',
     hero: {
-      title: 'Construye tu mundo con proyectos creativos, habilidades digitales y software práctico.',
+      title: 'Construye tu mundo con proyectos reales, habilidades digitales y software práctico.',
       subtitle:
-        'Comparamos herramientas de productividad y analizamos cursos y proyectos creativos verificados para que elijas formación y software con criterio, sin promesas vacías.',
+        'Comparamos herramientas de productividad y analizamos cursos y proyectos verificados para que elijas formación y software con criterio, sin promesas vacías.',
       ctaPrimary: 'Explorar áreas de formación',
     },
     silos: [
@@ -33,10 +33,10 @@ export const ui = {
         href: '/es/habilidades-digitales-ia/',
       },
       {
-        title: 'Emprendimiento Creativo',
+        title: 'Proyectos y Emprendimiento',
         description:
           'Guías prácticas de proyectos desde casa, velas artesanales y manualidades con cursos verificados y costos claros.',
-        href: '/es/emprendimiento-creativo/',
+        href: '/es/proyectos-emprendimiento/',
       },
     ],
     footerRights: 'Todos los derechos reservados.',

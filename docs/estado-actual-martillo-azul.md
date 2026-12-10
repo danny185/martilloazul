@@ -12,7 +12,7 @@
 - **Modelo de Monetización Híbrido (conservado):** Se mantienen activas las recomendaciones de **herramientas/SaaS de alto payout (`\$50–\$150 USD` CPA o recurrente)** orientadas a crecimiento profesional y productividad (dentro de *Habilidades Digitales e IA* y *Desarrollo Profesional*), combinadas con **cursos y proyectos creativos de Hotmart** (`\$15–\$25 USD` comisión neta).
 - **Mercado e Idioma:** **100% Español / LATAM**. Se archiva `/en/` (redirección `301` hacia `/es/`) para reducir el mantenimiento a la mitad.
 - **Nueva Estructura de 3 Silos (`/es/`):**
-  1. **Emprendimiento Creativo** (`/es/emprendimiento-creativo/`, con `301` desde `/es/oficios-emprendimiento/` y `/es/cursos/`) — velas artesanales, manualidades y proyectos desde casa.
+  1. **Proyectos y Emprendimiento** (`/es/proyectos-emprendimiento/`, con `301` desde `/es/emprendimiento-creativo/`, `/es/oficios-emprendimiento/` y `/es/cursos/`) — velas artesanales, manualidades y proyectos desde casa.
   2. **Habilidades Digitales e IA** (`/es/habilidades-digitales-ia/`) — productividad, Claude Code y automatización práctica.
   3. **Desarrollo Profesional** (`/es/desarrollo-profesional/`) — carrera, finanzas prácticas y herramientas para trabajar mejor.
 - **Regla de Ejecución:** El pivote del portal se ejecuta en paralelo antes del 26 de diciembre **sin tocar** la landing de Velas (`/es/l/...`), su tracking ni los 6 Pines Variante A ya listos para Q5.

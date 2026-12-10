@@ -34,10 +34,10 @@ export const siloMeta: Record<
   },
   courses: {
     es: {
-      segment: 'emprendimiento-creativo',
-      title: 'Emprendimiento Creativo',
+      segment: 'proyectos-emprendimiento',
+      title: 'Proyectos y Emprendimiento',
       description:
-        'Aprende proyectos creativos desde casa como velas artesanales y manualidades. Revisamos cursos verificados paso a paso para LATAM.',
+        'Aprende proyectos y emprendimiento desde casa como velas artesanales y manualidades. Revisamos cursos verificados paso a paso para LATAM.',
     },
     en: {
       segment: 'courses',
