@@ -161,8 +161,16 @@ const pinterestDomainVerify =
         <div class="space-y-3">
           <BrandLogo brand={t.brand} size="sm" />
           <p class="text-xs leading-relaxed text-copy-muted">
-            {t.slogan}. {isEs ? 'Análisis independiente de software, flujos de IA y formación práctica.' : 'Independent analysis of software, AI workflows, and practical online courses.'}
+            {t.slogan}. {isEs ? 'Curaduría independiente de proyectos, cursos verificados y herramientas de IA y productividad.' : 'Independent analysis of software, AI workflows, and practical online courses.'}
           </p>
+          <div class="flex flex-wrap gap-x-3 gap-y-1.5 pt-1 text-xs font-semibold text-copy-muted">
+            <a href="https://www.pinterest.com/martillo_azul_social/" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-brand-ink">Pinterest</a>
+            <a href="https://www.linkedin.com/company/martillo-azul-social" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-brand-ink">LinkedIn</a>
+            <a href="https://www.facebook.com/martillo.azul.social" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-brand-ink">Facebook</a>
+            <a href="https://www.instagram.com/martillo.azul.social/" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-brand-ink">Instagram</a>
+            <a href="https://www.youtube.com/@martillo.azul.social" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-brand-ink">YouTube</a>
+            <a href="https://www.tiktok.com/@martillo.azul.social" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-brand-ink">TikTok</a>
+          </div>
         </div>
 
         <div>
@@ -170,9 +178,9 @@ const pinterestDomainVerify =
             {isEs ? 'Categorías' : 'Categories'}
           </h3>
           <ul class="space-y-2.5 text-xs">
-            <li><a href={t.silos[0].href} class="transition-colors hover:text-brand-ink">{t.nav.software}</a></li>
-            <li><a href={t.silos[1].href} class="transition-colors hover:text-brand-ink">{t.nav.ai}</a></li>
             <li><a href={t.silos[2].href} class="transition-colors hover:text-brand-ink">{t.nav.courses}</a></li>
+            <li><a href={t.silos[1].href} class="transition-colors hover:text-brand-ink">{t.nav.ai}</a></li>
+            <li><a href={t.silos[0].href} class="transition-colors hover:text-brand-ink">{t.nav.software}</a></li>
           </ul>
         </div>
 
