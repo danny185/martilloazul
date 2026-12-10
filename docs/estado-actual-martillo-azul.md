@@ -22,6 +22,7 @@
   - Facebook: `martillo.azul.social`
   - Instagram: `martillo.azul.social`
   - YouTube: `martillo.azul.social` (estacionado hasta post-Q5)
+  - TikTok: `martillo.azul.social` (estacionado hasta post-Q5)
 
 ---
 
