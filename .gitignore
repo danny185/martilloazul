@@ -25,3 +25,7 @@ Thumbs.db
 backups/
 src/assets/velas/MATERIAL DE DIVULGACIÓN*/
 hotmart-productos-*.json
+
+# video assets (hosted via Cloudflare Pages / Drive, never committed to Git)
+docs/creativos/*.mp4
+public/assets/social/*.mp4
